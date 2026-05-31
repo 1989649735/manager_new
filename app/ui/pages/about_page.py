@@ -28,7 +28,7 @@ class AboutPage(QWidget):
         info_layout = QVBoxLayout(info_card)
         info_items = [
             ("系统名称", "单个班级违规扣分管理系统"),
-            ("版本号", "v5.1.0"),
+            ("版本号", "v5.2.0"),
             ("适用范围", "班级内部使用"),
         ]
         for label, value in info_items:
@@ -53,6 +53,11 @@ class AboutPage(QWidget):
         cl_layout = QVBoxLayout(changelog_card)
         cl_layout.addWidget(QLabel("<b>更新日志</b>"))
         changes = [
+            "v5.2.0 - 查询双击详情 + 记录关联合并功能",
+            "  • 查询界面双击单条记录弹出详情弹窗",
+            "  • 次数>1时自动创建关联记录组",
+            "  • 关联记录独立显示，扣分值=所有关联记录总和",
+            "  • 双击关联记录弹出汇总界面，展示所有原始记录明细",
             "v5.1.0 - 备注管理全面优化：搜索/分类计数/内联编辑/排序/视觉增强",
             "  • 新增搜索栏，支持实时筛选备注内容",
             "  • 分类列表显示各分类备注数量",
