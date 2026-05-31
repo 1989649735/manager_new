@@ -104,6 +104,15 @@ class QueryPage(QWidget):
         self._table.horizontalHeader().setSectionResizeMode(4, QHeaderView.Stretch)
         self._table.doubleClicked.connect(self._on_double_click)
         table_layout.addWidget(self._table)
+
+        self._empty_label = QLabel("无记录")
+        self._empty_label.setAlignment(Qt.AlignCenter)
+        self._empty_label.setStyleSheet(
+            "font-size: 18px; color: #888888; padding: 60px 0;"
+        )
+        self._empty_label.hide()
+        table_layout.addWidget(self._empty_label)
+
         layout.addWidget(table_card)
 
         self._results = []
@@ -167,6 +176,13 @@ class QueryPage(QWidget):
 
     def _show_results(self):
         self._table.setRowCount(0)
+        if not self._results:
+            self._table.hide()
+            self._empty_label.show()
+            return
+
+        self._empty_label.hide()
+        self._table.show()
         for row_idx, rec in enumerate(self._results):
             self._table.insertRow(row_idx)
             self._table.setItem(row_idx, 0, self._make_item(str(rec.get("record_date", rec.get("created_at", "")))))

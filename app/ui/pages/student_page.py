@@ -98,8 +98,13 @@ class StudentPage(QWidget):
         for row_idx, student in enumerate(data):
             self._table.insertRow(row_idx)
 
+            check_widget = QWidget()
+            check_layout = QHBoxLayout(check_widget)
+            check_layout.setContentsMargins(0, 0, 0, 0)
+            check_layout.setAlignment(Qt.AlignCenter)
             cb = QCheckBox()
-            self._table.setCellWidget(row_idx, 0, cb)
+            check_layout.addWidget(cb)
+            self._table.setCellWidget(row_idx, 0, check_widget)
 
             item_name = QTableWidgetItem(student["name"])
             item_name.setTextAlignment(Qt.AlignCenter)
@@ -194,17 +199,21 @@ class StudentPage(QWidget):
         self._select_all = not self._select_all
         self._check_all_btn.setText("取消全选" if self._select_all else "全选")
         for row in range(self._table.rowCount()):
-            cb = self._table.cellWidget(row, 0)
-            if cb:
-                cb.setChecked(self._select_all)
+            widget = self._table.cellWidget(row, 0)
+            if widget:
+                cb = widget.findChild(QCheckBox)
+                if cb:
+                    cb.setChecked(self._select_all)
 
     def _get_selected_ids(self):
         ids = []
         data = StudentDAO.get_all()
         for row in range(self._table.rowCount()):
-            cb = self._table.cellWidget(row, 0)
-            if cb and cb.isChecked() and row < len(data):
-                ids.append(data[row]["id"])
+            widget = self._table.cellWidget(row, 0)
+            if widget:
+                cb = widget.findChild(QCheckBox)
+                if cb and cb.isChecked() and row < len(data):
+                    ids.append(data[row]["id"])
         return ids
 
     def _batch_delete(self):

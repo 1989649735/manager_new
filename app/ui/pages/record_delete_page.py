@@ -70,8 +70,13 @@ class RecordDeletePage(QWidget):
         self._records = RecordDAO.get_all()
         for row_idx, rec in enumerate(self._records):
             self._table.insertRow(row_idx)
+            check_widget = QWidget()
+            check_layout = QHBoxLayout(check_widget)
+            check_layout.setContentsMargins(0, 0, 0, 0)
+            check_layout.setAlignment(Qt.AlignCenter)
             cb = QCheckBox()
-            self._table.setCellWidget(row_idx, 0, cb)
+            check_layout.addWidget(cb)
+            self._table.setCellWidget(row_idx, 0, check_widget)
             self._table.setItem(row_idx, 1, self._make_item(str(rec["id"])))
             self._table.setItem(row_idx, 2, self._make_item(rec["student_name"]))
             self._table.setItem(row_idx, 3, self._make_item(rec["violation_name"]))
@@ -87,16 +92,20 @@ class RecordDeletePage(QWidget):
         self._select_all = not self._select_all
         self._check_all_btn.setText("取消全选" if self._select_all else "全选")
         for row in range(self._table.rowCount()):
-            cb = self._table.cellWidget(row, 0)
-            if cb:
-                cb.setChecked(self._select_all)
+            widget = self._table.cellWidget(row, 0)
+            if widget:
+                cb = widget.findChild(QCheckBox)
+                if cb:
+                    cb.setChecked(self._select_all)
 
     def _get_selected_ids(self):
         ids = []
         for row in range(self._table.rowCount()):
-            cb = self._table.cellWidget(row, 0)
-            if cb and cb.isChecked() and row < len(self._records):
-                ids.append(self._records[row]["id"])
+            widget = self._table.cellWidget(row, 0)
+            if widget:
+                cb = widget.findChild(QCheckBox)
+                if cb and cb.isChecked() and row < len(self._records):
+                    ids.append(self._records[row]["id"])
         return ids
 
     def _batch_delete(self):

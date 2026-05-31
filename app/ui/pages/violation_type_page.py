@@ -1,6 +1,7 @@
 from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import (
-    QVBoxLayout, QHBoxLayout, QLabel, QHeaderView, QWidget, QFileDialog, QDialog, QTextEdit
+    QVBoxLayout, QHBoxLayout, QLabel, QHeaderView, QWidget, QFileDialog, QDialog,
+    QTextEdit, QCheckBox, QTableWidgetItem
 )
 from qfluentwidgets import (
     TableWidget, PushButton, PrimaryPushButton, LineEdit, ComboBox,
@@ -110,14 +111,21 @@ class ViolationTypePage(QWidget):
         for row_idx, vt in enumerate(data):
             self._table.insertRow(row_idx)
 
-            cb = self._table.cellWidget(row_idx, 0)
-            if cb is None:
-                from PyQt5.QtWidgets import QCheckBox
-                cb = QCheckBox()
-                self._table.setCellWidget(row_idx, 0, cb)
+            check_widget = QWidget()
+            check_layout = QHBoxLayout(check_widget)
+            check_layout.setContentsMargins(0, 0, 0, 0)
+            check_layout.setAlignment(Qt.AlignCenter)
+            cb = QCheckBox()
+            check_layout.addWidget(cb)
+            self._table.setCellWidget(row_idx, 0, check_widget)
 
-            self._table.setItem(row_idx, 1, QtWidgets_table_item(vt["name"]))
-            self._table.setItem(row_idx, 2, QtWidgets_table_item(str(vt["points"])))
+            item_name = QTableWidgetItem(vt["name"])
+            item_name.setTextAlignment(Qt.AlignCenter)
+            self._table.setItem(row_idx, 1, item_name)
+
+            item_pts = QTableWidgetItem(str(vt["points"]))
+            item_pts.setTextAlignment(Qt.AlignCenter)
+            self._table.setItem(row_idx, 2, item_pts)
 
             btn = self._table.cellWidget(row_idx, 3)
             if btn is None:
@@ -243,17 +251,21 @@ class ViolationTypePage(QWidget):
         self._select_all = not self._select_all
         self._check_all_btn.setText("取消全选" if self._select_all else "全选")
         for row in range(self._table.rowCount()):
-            cb = self._table.cellWidget(row, 0)
-            if cb:
-                cb.setChecked(self._select_all)
+            widget = self._table.cellWidget(row, 0)
+            if widget:
+                cb = widget.findChild(QCheckBox)
+                if cb:
+                    cb.setChecked(self._select_all)
 
     def _get_selected_ids(self):
         ids = []
         data = ViolationTypeDAO.get_all()
         for row in range(self._table.rowCount()):
-            cb = self._table.cellWidget(row, 0)
-            if cb and cb.isChecked() and row < len(data):
-                ids.append(data[row]["id"])
+            widget = self._table.cellWidget(row, 0)
+            if widget:
+                cb = widget.findChild(QCheckBox)
+                if cb and cb.isChecked() and row < len(data):
+                    ids.append(data[row]["id"])
         return ids
 
     def _batch_update_points(self):
@@ -293,10 +305,3 @@ class ViolationTypePage(QWidget):
             self._signal_bus.data_changed.emit()
             if self.window() and hasattr(self.window(), "show_notification"):
                 self.window().show_notification("成功", f"已删除 {count} 条违规类型")
-
-
-def QtWidgets_table_item(text):
-    from PyQt5.QtWidgets import QTableWidgetItem
-    item = QTableWidgetItem(text)
-    item.setTextAlignment(Qt.AlignCenter)
-    return item

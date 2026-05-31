@@ -53,7 +53,7 @@ class AboutPage(QWidget):
         cl_layout = QVBoxLayout(changelog_card)
         cl_layout.addWidget(QLabel("<b>更新日志</b>"))
         changes = [
-            "v4.1.0 - 初版发布，实现全部核心功能模块",
+            "v5.0.0 - 重大更新：完善错误处理体系、修复录入验证界面、优化查询空状态提示、调整选择框排版布局",
             "  • 扣分记录（单个/批量）",
             "  • 记录查询（多条件组合筛选）",
             "  • 班级排名（实时刷新）",
