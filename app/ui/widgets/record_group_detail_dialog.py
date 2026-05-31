@@ -1,92 +1,281 @@
 from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import (
-    QVBoxLayout, QHBoxLayout, QLabel, QDialog, QFrame, QHeaderView, QTableWidgetItem
+    QVBoxLayout, QHBoxLayout, QLabel, QDialog, QFrame, QHeaderView,
+    QTableWidgetItem, QGridLayout, QLineEdit
 )
-from qfluentwidgets import TableWidget, PushButton
+from qfluentwidgets import TableWidget, PushButton, FluentIcon, TransparentToolButton
 
 from app.models import RecordGroupDAO
+
+
+class _MiniStatCard(QFrame):
+    def __init__(self, label, value, color, parent=None):
+        super().__init__(parent)
+        self.setStyleSheet(
+            f"background-color: {color}10; border: 1px solid {color}30; "
+            "border-radius: 8px;"
+        )
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(12, 8, 12, 8)
+        layout.setSpacing(2)
+        layout.setAlignment(Qt.AlignCenter)
+
+        self._val = QLabel(str(value))
+        self._val.setAlignment(Qt.AlignCenter)
+        self._val.setStyleSheet(
+            f"font-size: 20px; font-weight: bold; color: {color}; background: transparent;"
+        )
+        layout.addWidget(self._val)
+
+        lbl = QLabel(label)
+        lbl.setAlignment(Qt.AlignCenter)
+        lbl.setStyleSheet("font-size: 11px; color: #888888; background: transparent;")
+        layout.addWidget(lbl)
+
+    def set_value(self, v):
+        self._val.setText(str(v))
 
 
 class RecordGroupSummaryDialog(QDialog):
     def __init__(self, group_summary, parent=None):
         super().__init__(parent)
         self.setWindowTitle("关联记录汇总")
-        self.setMinimumSize(600, 420)
+        self.setMinimumSize(660, 520)
+        self.resize(680, 560)
         self.setModal(True)
         self._group = group_summary
+        self._all_members = RecordGroupDAO.get_members(self._group["group_id"])
+        self._displayed_members = list(self._all_members)
+        self._sort_asc = True
+        self._sort_col = 0
         self._setup_ui()
 
     def _setup_ui(self):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(20, 16, 20, 20)
-        layout.setSpacing(12)
+        layout.setSpacing(14)
 
-        title = QLabel("🔗 关联记录汇总")
-        title.setStyleSheet("font-size: 18px; font-weight: bold; color: #1a1a1a;")
-        layout.addWidget(title)
+        self._build_hero(layout)
+        self._build_stats(layout)
+        self._build_note_and_toolbar(layout)
+        self._build_table(layout)
+        self._build_footer(layout)
 
-        info_frame = QFrame()
-        info_frame.setStyleSheet("background-color: #f0f7ff; border-radius: 8px; padding: 12px;")
-        info_layout = QVBoxLayout(info_frame)
-        info_layout.setSpacing(6)
+    def _build_hero(self, parent_layout):
+        hero = QFrame()
+        hero.setStyleSheet("""
+            background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
+                stop:0 #667eea, stop:1 #764ba2);
+            border-radius: 12px;
+        """)
+        hero.setMinimumHeight(80)
+        hero_layout = QHBoxLayout(hero)
+        hero_layout.setContentsMargins(20, 14, 20, 14)
+        hero_layout.setSpacing(20)
 
-        summary_fields = [
-            f"学生姓名：{self._group.get('student_name', '')}",
-            f"违规类型：{self._group.get('violation_name', '')}",
-            f"关联记录数：{self._group.get('member_count', 0)} 条",
-            f"扣分合计：-{self._group.get('total_points', 0)}",
-            f"记录日期：{self._group.get('record_date', '')}",
+        icon_frame = QFrame()
+        icon_frame.setFixedSize(48, 48)
+        icon_frame.setStyleSheet(
+            "background-color: rgba(255,255,255,0.2); border-radius: 14px;"
+        )
+        icon_layout = QVBoxLayout(icon_frame)
+        icon_layout.setAlignment(Qt.AlignCenter)
+        icon_layout.setContentsMargins(0, 0, 0, 0)
+        icon_lbl = QLabel("🔗")
+        icon_lbl.setStyleSheet("font-size: 22px; background: transparent;")
+        icon_lbl.setAlignment(Qt.AlignCenter)
+        icon_layout.addWidget(icon_lbl)
+        hero_layout.addWidget(icon_frame)
+
+        text_col = QVBoxLayout()
+        text_col.setSpacing(2)
+
+        hero_title = QLabel("关联记录汇总")
+        hero_title.setStyleSheet(
+            "font-size: 18px; font-weight: bold; color: white; background: transparent;"
+        )
+        text_col.addWidget(hero_title)
+
+        hero_sub = QLabel(
+            f"{self._group.get('student_name', '')}  ·  "
+            f"{self._group.get('violation_name', '')}  ·  "
+            f"合计 -{self._group.get('total_points', 0)} 分"
+        )
+        hero_sub.setStyleSheet(
+            "font-size: 12px; color: rgba(255,255,255,0.85); background: transparent;"
+        )
+        text_col.addWidget(hero_sub)
+        hero_layout.addLayout(text_col, 1)
+        parent_layout.addWidget(hero)
+
+    def _build_stats(self, parent_layout):
+        members = self._all_members
+        count = len(members)
+        total = self._group.get("total_points", 0)
+        max_pts = max((m["points"] for m in members), default=0)
+        min_pts = min((m["points"] for m in members), default=0)
+        avg_pts = round(total / count, 1) if count > 0 else 0
+
+        grid = QGridLayout()
+        grid.setSpacing(10)
+
+        stats_def = [
+            ("关联记录", f"{count} 条", "#667eea"),
+            ("扣分合计", f"-{total}", "#e74856"),
+            ("单次最高", f"-{max_pts}", "#fa8231"),
+            ("单次最低", f"-{min_pts}", "#20b2aa"),
         ]
-        for field in summary_fields:
-            lbl = QLabel(field)
-            lbl.setStyleSheet("font-size: 13px; color: #333333;")
-            info_layout.addWidget(lbl)
 
-        layout.addWidget(info_frame)
+        for i, (label, value, color) in enumerate(stats_def):
+            card = _MiniStatCard(label, value, color)
+            row, col = divmod(i, 2)
+            grid.addWidget(card, row, col)
 
-        note_line = QLabel(f"备注：{self._group.get('note', '')}")
-        note_line.setWordWrap(True)
-        note_line.setStyleSheet("font-size: 13px; color: #555555; padding: 4px 0;")
-        layout.addWidget(note_line)
+        parent_layout.addLayout(grid)
 
-        divider = QFrame()
-        divider.setFrameShape(QFrame.HLine)
-        divider.setStyleSheet("background-color: #e0e0e0; max-height: 1px;")
-        layout.addWidget(divider)
+    def _build_note_and_toolbar(self, parent_layout):
+        note_text = self._group.get("note", "")
+        if note_text:
+            note_frame = QFrame()
+            note_frame.setStyleSheet(
+                "background-color: #f5f5f5; border-radius: 6px; padding: 8px;"
+            )
+            note_layout = QHBoxLayout(note_frame)
+            note_layout.setContentsMargins(8, 6, 8, 6)
+            note_icon = QLabel("📋")
+            note_icon.setStyleSheet("font-size: 14px; background: transparent;")
+            note_layout.addWidget(note_icon)
+            note_lbl = QLabel(f"备注：{note_text}")
+            note_lbl.setWordWrap(True)
+            note_lbl.setStyleSheet("font-size: 12px; color: #555555; background: transparent;")
+            note_layout.addWidget(note_lbl, 1)
+            parent_layout.addWidget(note_frame)
 
-        member_label = QLabel("原始记录明细：")
-        member_label.setStyleSheet("font-weight: bold; font-size: 13px; color: #1a1a1a;")
-        layout.addWidget(member_label)
+        date_line = QLabel(f"记录日期：{self._group.get('record_date', '')}")
+        date_line.setStyleSheet("font-size: 12px; color: #888888; padding: 2px 0;")
+        parent_layout.addWidget(date_line)
 
-        table = TableWidget(self)
-        table.setBorderVisible(True)
-        table.setBorderRadius(6)
-        table.setColumnCount(4)
-        table.setHorizontalHeaderLabels(["序号", "扣分值", "记录日期", "备注"])
-        table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Fixed)
-        table.setColumnWidth(0, 50)
-        table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Fixed)
-        table.setColumnWidth(1, 70)
-        table.horizontalHeader().setSectionResizeMode(2, QHeaderView.Fixed)
-        table.setColumnWidth(2, 110)
-        table.horizontalHeader().setSectionResizeMode(3, QHeaderView.Stretch)
+        toolbar = QHBoxLayout()
+        toolbar.setSpacing(8)
 
-        members = RecordGroupDAO.get_members(self._group["group_id"])
-        for i, m in enumerate(members):
-            table.insertRow(i)
-            table.setItem(i, 0, self._make_item(str(i + 1)))
-            table.setItem(i, 1, self._make_item(f"-{m['points']}"))
-            table.setItem(i, 2, self._make_item(str(m.get("record_date", ""))))
-            table.setItem(i, 3, self._make_item(m.get("note", "")))
+        search_prefix = QLabel("🔍")
+        search_prefix.setStyleSheet("font-size: 14px;")
+        toolbar.addWidget(search_prefix)
 
-        layout.addWidget(table, 1)
+        self._search_input = QLineEdit()
+        self._search_input.setPlaceholderText("搜索记录内容...")
+        self._search_input.setClearButtonEnabled(True)
+        self._search_input.setStyleSheet(
+            "QLineEdit { border: 1px solid #d0d0d0; border-radius: 6px; "
+            "padding: 6px 10px; font-size: 12px; }"
+            "QLineEdit:focus { border-color: #667eea; }"
+        )
+        self._search_input.textChanged.connect(self._on_search_changed)
+        toolbar.addWidget(self._search_input, 1)
 
+        result_hint = QLabel(f"共 {len(self._all_members)} 条")
+        result_hint.setStyleSheet("font-size: 12px; color: #888888;")
+        toolbar.addWidget(result_hint)
+        self._result_hint = result_hint
+
+        sort_btn = TransparentToolButton(FluentIcon.UP)
+        sort_btn.setToolTip("排序：升序")
+        sort_btn.clicked.connect(lambda: self._toggle_sort(sort_btn))
+        self._sort_btn = sort_btn
+        toolbar.addWidget(sort_btn)
+
+        parent_layout.addLayout(toolbar)
+
+    def _build_table(self, parent_layout):
+        self._table = TableWidget(self)
+        self._table.setBorderVisible(True)
+        self._table.setBorderRadius(8)
+        self._table.setColumnCount(4)
+        self._table.setHorizontalHeaderLabels(["序号", "扣分值", "记录日期", "备注"])
+        self._table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Fixed)
+        self._table.setColumnWidth(0, 55)
+        self._table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Fixed)
+        self._table.setColumnWidth(1, 75)
+        self._table.horizontalHeader().setSectionResizeMode(2, QHeaderView.Fixed)
+        self._table.setColumnWidth(2, 110)
+        self._table.horizontalHeader().setSectionResizeMode(3, QHeaderView.Stretch)
+        self._table.setAlternatingRowColors(True)
+
+        self._table.horizontalHeader().sectionClicked.connect(self._on_header_click)
+
+        self._populate_table()
+        parent_layout.addWidget(self._table, 1)
+
+    def _populate_table(self):
+        self._table.setRowCount(0)
+        for i, m in enumerate(self._displayed_members):
+            self._table.insertRow(i)
+            self._table.setItem(i, 0, self._make_item(str(i + 1)))
+
+            pts_item = QTableWidgetItem(f"-{m['points']}")
+            pts_item.setTextAlignment(Qt.AlignCenter)
+            pts_item.setForeground(Qt.red)
+            self._table.setItem(i, 1, pts_item)
+
+            self._table.setItem(i, 2, self._make_item(str(m.get("record_date", ""))))
+
+            note_item = QTableWidgetItem(m.get("note", ""))
+            note_item.setTextAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+            self._table.setItem(i, 3, note_item)
+
+    def _on_search_changed(self, text):
+        keyword = text.strip().lower()
+        self._displayed_members = (
+            self._all_members
+            if not keyword
+            else [
+                m for m in self._all_members
+                if keyword in (m.get("note", "") or "").lower()
+                or keyword in str(m.get("record_date", "")).lower()
+            ]
+        )
+        self._sort_members()
+        self._populate_table()
+        self._result_hint.setText(
+            f"{len(self._displayed_members)} / {len(self._all_members)} 条"
+        )
+
+    def _on_header_click(self, col):
+        if col == self._sort_col:
+            self._sort_asc = not self._sort_asc
+        else:
+            self._sort_col = col
+            self._sort_asc = True
+        self._update_sort_button()
+        self._sort_members()
+        self._populate_table()
+
+    def _toggle_sort(self, btn):
+        self._sort_asc = not self._sort_asc
+        self._update_sort_button()
+        self._sort_members()
+        self._populate_table()
+
+    def _update_sort_button(self):
+        self._sort_btn.setIcon(FluentIcon.UP if self._sort_asc else FluentIcon.DOWN)
+        self._sort_btn.setToolTip("排序：升序" if self._sort_asc else "排序：降序")
+
+    def _sort_members(self):
+        reverse = not self._sort_asc
+        if self._sort_col == 0:
+            self._displayed_members.sort(key=lambda m: m.get("note", ""), reverse=reverse)
+        elif self._sort_col == 1:
+            self._displayed_members.sort(key=lambda m: m.get("points", 0), reverse=reverse)
+        elif self._sort_col == 2:
+            self._displayed_members.sort(key=lambda m: str(m.get("record_date", "")), reverse=reverse)
+
+    def _build_footer(self, parent_layout):
         btn_layout = QHBoxLayout()
         btn_layout.addStretch()
         close_btn = PushButton("关闭")
         close_btn.clicked.connect(self.accept)
         btn_layout.addWidget(close_btn)
-        layout.addLayout(btn_layout)
+        parent_layout.addLayout(btn_layout)
 
     def _make_item(self, text):
         item = QTableWidgetItem(str(text))
