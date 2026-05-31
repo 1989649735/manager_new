@@ -105,14 +105,6 @@ class QueryPage(QWidget):
         self._table.doubleClicked.connect(self._on_double_click)
         table_layout.addWidget(self._table)
 
-        self._empty_label = QLabel("无记录")
-        self._empty_label.setAlignment(Qt.AlignCenter)
-        self._empty_label.setStyleSheet(
-            "font-size: 18px; color: #888888; padding: 60px 0;"
-        )
-        self._empty_label.hide()
-        table_layout.addWidget(self._empty_label)
-
         layout.addWidget(table_card)
 
         self._results = []
@@ -176,13 +168,21 @@ class QueryPage(QWidget):
 
     def _show_results(self):
         self._table.setRowCount(0)
+        self._table.clearSpans()
+
         if not self._results:
-            self._table.hide()
-            self._empty_label.show()
+            self._table.setRowCount(1)
+            self._table.setSpan(0, 0, 1, 5)
+            empty_item = QTableWidgetItem("无记录")
+            empty_item.setTextAlignment(Qt.AlignCenter)
+            empty_item.setForeground(Qt.gray)
+            font = empty_item.font()
+            font.setPointSize(14)
+            empty_item.setFont(font)
+            empty_item.setFlags(Qt.NoItemFlags)
+            self._table.setItem(0, 0, empty_item)
             return
 
-        self._empty_label.hide()
-        self._table.show()
         for row_idx, rec in enumerate(self._results):
             self._table.insertRow(row_idx)
             self._table.setItem(row_idx, 0, self._make_item(str(rec.get("record_date", rec.get("created_at", "")))))

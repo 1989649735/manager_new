@@ -7,6 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from PyQt5.QtWidgets import QApplication, QMessageBox
 from PyQt5.QtCore import Qt, QTimer
+from PyQt5.QtGui import QFont
 from qfluentwidgets import FluentTranslator
 
 from app.config import Config
@@ -48,6 +49,68 @@ def setup_exception_handler():
     sys.excepthook = global_exception_handler
 
 
+def _setup_global_font(app):
+    font_families = [
+        "Microsoft YaHei",
+        "Segoe UI",
+        "PingFang SC",
+        "Noto Sans CJK SC",
+        "sans-serif",
+    ]
+    family = next((f for f in font_families if _font_available(f)), "sans-serif")
+
+    default_font = QFont(family, 10)
+    default_font.setStyleStrategy(QFont.PreferAntialias)
+    app.setFont(default_font)
+
+    mono_family = next(
+        (f for f in ["Cascadia Code", "Consolas", "Courier New", "monospace"] if _font_available(f)),
+        "monospace",
+    )
+
+    stylesheet = f"""
+    * {{
+        font-family: "{family}", "Microsoft YaHei", "Segoe UI", "PingFang SC", sans-serif;
+    }}
+    QLabel {{
+        font-size: 14px;
+    }}
+    QTableWidget, TableWidget {{
+        font-size: 13px;
+    }}
+    QHeaderView::section {{
+        font-size: 13px;
+        font-weight: bold;
+    }}
+    QComboBox, ComboBox {{
+        font-size: 13px;
+    }}
+    QLineEdit, LineEdit, QTextEdit, TextEdit {{
+        font-size: 13px;
+    }}
+    QPushButton, PushButton, PrimaryPushButton {{
+        font-size: 13px;
+    }}
+    QCheckBox {{
+        font-size: 13px;
+    }}
+    QSpinBox {{
+        font-size: 13px;
+    }}
+    QTableWidget QTableCornerButton::section {{
+        font-weight: bold;
+    }}
+    """
+    app.setStyleSheet(app.styleSheet() + stylesheet)
+
+    logging.info(f"Global font set to: {family}, mono: {mono_family}")
+
+
+def _font_available(family):
+    from PyQt5.QtGui import QFontDatabase
+    return family in QFontDatabase().families()
+
+
 def main():
     setup_logging()
     setup_exception_handler()
@@ -60,6 +123,8 @@ def main():
         )
 
         app = QApplication(sys.argv)
+
+        _setup_global_font(app)
 
         translator = FluentTranslator()
         app.installTranslator(translator)
