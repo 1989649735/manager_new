@@ -125,7 +125,7 @@ class DeductionPage(QWidget):
         self._students = StudentDAO.get_all()
         self._student_combo.addItem("请选择学生", None)
         for s in self._students:
-            self._student_combo.addItem(s["name"], s["id"])
+            self._student_combo.addItem(s["name"], userData=s["id"])
 
     def _load_violation_types(self):
         self._violation_combo.clear()

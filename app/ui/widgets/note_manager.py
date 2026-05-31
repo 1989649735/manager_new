@@ -4,7 +4,7 @@ from PyQt5.QtWidgets import (
     QDialog, QLineEdit, QInputDialog, QMessageBox, QSplitter
 )
 from qfluentwidgets import (
-    Dialog, PushButton, PrimaryPushButton, ListWidget, LineEdit,
+    Dialog, PushButton, PrimaryPushButton, LineEdit,
     MessageBox, InfoBar, InfoBarPosition
 )
 
