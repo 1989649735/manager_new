@@ -12,6 +12,13 @@ from app.database import Database
 from app.ui.pages.violation_type_page import ViolationTypePage
 from app.ui.pages.student_page import StudentPage
 from app.ui.pages.deduction_page import DeductionPage
+from app.ui.pages.query_page import QueryPage
+from app.ui.pages.ranking_page import RankingPage
+from app.ui.pages.statistics_page import StatisticsPage
+from app.ui.pages.record_delete_page import RecordDeletePage
+from app.ui.pages.data_export_page import DataExportPage
+from app.ui.pages.settings_page import SettingsPage
+from app.ui.pages.about_page import AboutPage
 
 
 class PlaceholderPage(QWidget):
@@ -23,10 +30,6 @@ class PlaceholderPage(QWidget):
         label.setStyleSheet("font-size: 24px; color: #888888;")
         label.setAlignment(Qt.AlignCenter)
         layout.addWidget(label)
-        sub = QLabel("功能模块开发中...")
-        sub.setStyleSheet("font-size: 14px; color: #aaaaaa;")
-        sub.setAlignment(Qt.AlignCenter)
-        layout.addWidget(sub)
 
     def refresh_data(self):
         pass
@@ -85,9 +88,22 @@ class MainWindow(FluentWindow):
                 page = StudentPage(self)
             elif key == "deduction":
                 page = DeductionPage(self)
+            elif key == "query":
+                page = QueryPage(self)
+            elif key == "ranking":
+                page = RankingPage(self)
+            elif key == "statistics":
+                page = StatisticsPage(self)
+            elif key == "delete":
+                page = RecordDeletePage(self)
+            elif key == "export":
+                page = DataExportPage(self)
+            elif key == "settings":
+                page = SettingsPage(self)
+            elif key == "about":
+                page = AboutPage(self)
             else:
                 page = PlaceholderPage(text, self)
-                page.refresh_data = lambda: None
             self._pages[key] = page
             self.addSubInterface(page, icons[key], text, pos)
 
