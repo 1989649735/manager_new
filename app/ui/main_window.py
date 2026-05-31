@@ -104,6 +104,7 @@ class MainWindow(FluentWindow):
                 page = AboutPage(self)
             else:
                 page = PlaceholderPage(text, self)
+            page.setObjectName(key)
             self._pages[key] = page
             self.addSubInterface(page, icons[key], text, pos)
 

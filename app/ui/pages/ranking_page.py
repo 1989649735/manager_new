@@ -1,6 +1,4 @@
-from datetime import date, timedelta
-
-from PyQt5.QtCore import Qt, QTimer
+from PyQt5.QtCore import Qt, QTimer, QDate
 from PyQt5.QtWidgets import (
     QVBoxLayout, QHBoxLayout, QLabel, QHeaderView, QWidget,
     QTableWidgetItem, QFileDialog
@@ -43,11 +41,11 @@ class RankingPage(QWidget):
         filter_layout = QHBoxLayout(filter_card)
         filter_layout.addWidget(QLabel("起始日期:"))
         self._start_date = CalendarPicker()
-        self._start_date.setDate(date.today() - timedelta(days=30))
+        self._start_date.setDate(QDate.currentDate().addDays(-30))
         filter_layout.addWidget(self._start_date)
         filter_layout.addWidget(QLabel("结束日期:"))
         self._end_date = CalendarPicker()
-        self._end_date.setDate(date.today())
+        self._end_date.setDate(QDate.currentDate())
         filter_layout.addWidget(self._end_date)
 
         query_btn = PrimaryPushButton("查询")

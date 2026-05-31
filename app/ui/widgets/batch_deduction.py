@@ -1,6 +1,4 @@
-from datetime import date
-
-from PyQt5.QtCore import Qt
+from PyQt5.QtCore import Qt, QDate
 from PyQt5.QtWidgets import (
     QVBoxLayout, QHBoxLayout, QLabel, QTextEdit, QCheckBox, QListWidget, QListWidgetItem
 )
@@ -48,7 +46,7 @@ class BatchDeductionDialog(Dialog):
         date_layout = QHBoxLayout()
         date_layout.addWidget(QLabel("记录日期:"))
         self._date_picker = CalendarPicker()
-        self._date_picker.setDate(date.today())
+        self._date_picker.setDate(QDate.currentDate())
         date_layout.addWidget(self._date_picker)
         date_layout.addStretch()
         layout.addLayout(date_layout)
@@ -127,7 +125,7 @@ class BatchDeductionDialog(Dialog):
         record_date = self._date_picker.getDate()
         record_date_str = record_date.toString("yyyy-MM-dd")
 
-        if record_date > date.today():
+        if record_date > QDate.currentDate():
             w = MessageBox("日期警告", f"选择的日期 {record_date_str} 晚于今天，确定要继续吗？", self)
             if not w.exec():
                 return

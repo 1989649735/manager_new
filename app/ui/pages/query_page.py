@@ -69,12 +69,10 @@ class QueryPage(QWidget):
         row2 = QHBoxLayout()
         row2.addWidget(QLabel("起始日期:"))
         self._start_date = CalendarPicker()
-        self._start_date.setDate(None)
         row2.addWidget(self._start_date)
 
         row2.addWidget(QLabel("结束日期:"))
         self._end_date = CalendarPicker()
-        self._end_date.setDate(None)
         row2.addWidget(self._end_date)
 
         query_btn = PrimaryPushButton("查询")
