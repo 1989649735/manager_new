@@ -1,7 +1,7 @@
 from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import (
     QVBoxLayout, QHBoxLayout, QLabel, QDialog, QFrame, QHeaderView,
-    QTableWidgetItem, QGridLayout, QLineEdit
+    QTableWidgetItem, QGridLayout, QLineEdit, QWidget, QSizePolicy
 )
 from qfluentwidgets import TableWidget, PushButton, FluentIcon, TransparentToolButton
 
@@ -16,14 +16,14 @@ class _MiniStatCard(QFrame):
             "border-radius: 8px;"
         )
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(12, 8, 12, 8)
+        layout.setContentsMargins(10, 8, 10, 8)
         layout.setSpacing(2)
         layout.setAlignment(Qt.AlignCenter)
 
         self._val = QLabel(str(value))
         self._val.setAlignment(Qt.AlignCenter)
         self._val.setStyleSheet(
-            f"font-size: 20px; font-weight: bold; color: {color}; background: transparent;"
+            f"font-size: 18px; font-weight: bold; color: {color}; background: transparent;"
         )
         layout.addWidget(self._val)
 
@@ -40,8 +40,8 @@ class RecordGroupSummaryDialog(QDialog):
     def __init__(self, group_summary, parent=None):
         super().__init__(parent)
         self.setWindowTitle("关联记录汇总")
-        self.setMinimumSize(660, 520)
-        self.resize(680, 560)
+        self.setMinimumSize(820, 460)
+        self.resize(900, 520)
         self.setModal(True)
         self._group = group_summary
         self._all_members = RecordGroupDAO.get_members(self._group["group_id"])
@@ -51,15 +51,46 @@ class RecordGroupSummaryDialog(QDialog):
         self._setup_ui()
 
     def _setup_ui(self):
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(20, 16, 20, 20)
-        layout.setSpacing(14)
+        main_layout = QHBoxLayout(self)
+        main_layout.setContentsMargins(16, 16, 16, 16)
+        main_layout.setSpacing(0)
 
-        self._build_hero(layout)
-        self._build_stats(layout)
-        self._build_note_and_toolbar(layout)
-        self._build_table(layout)
-        self._build_footer(layout)
+        self._build_left_panel(main_layout)
+
+        divider = QFrame()
+        divider.setFrameShape(QFrame.VLine)
+        divider.setStyleSheet("background-color: #e8e8e8; max-width: 1px;")
+        divider.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Expanding)
+        main_layout.addWidget(divider)
+
+        self._build_right_panel(main_layout)
+
+    def _build_left_panel(self, parent_layout):
+        left = QWidget()
+        left.setFixedWidth(290)
+        left_layout = QVBoxLayout(left)
+        left_layout.setContentsMargins(0, 4, 16, 4)
+        left_layout.setSpacing(12)
+
+        self._build_hero(left_layout)
+        self._build_stats(left_layout)
+        self._build_note(left_layout)
+        self._build_date(left_layout)
+        left_layout.addStretch()
+        self._build_close_button(left_layout)
+
+        parent_layout.addWidget(left)
+
+    def _build_right_panel(self, parent_layout):
+        right = QWidget()
+        right_layout = QVBoxLayout(right)
+        right_layout.setContentsMargins(16, 4, 0, 4)
+        right_layout.setSpacing(10)
+
+        self._build_toolbar(right_layout)
+        self._build_table(right_layout)
+
+        parent_layout.addWidget(right, 1)
 
     def _build_hero(self, parent_layout):
         hero = QFrame()
@@ -70,19 +101,19 @@ class RecordGroupSummaryDialog(QDialog):
         """)
         hero.setMinimumHeight(80)
         hero_layout = QHBoxLayout(hero)
-        hero_layout.setContentsMargins(20, 14, 20, 14)
-        hero_layout.setSpacing(20)
+        hero_layout.setContentsMargins(16, 12, 16, 12)
+        hero_layout.setSpacing(14)
 
         icon_frame = QFrame()
-        icon_frame.setFixedSize(48, 48)
+        icon_frame.setFixedSize(44, 44)
         icon_frame.setStyleSheet(
-            "background-color: rgba(255,255,255,0.2); border-radius: 14px;"
+            "background-color: rgba(255,255,255,0.2); border-radius: 13px;"
         )
         icon_layout = QVBoxLayout(icon_frame)
         icon_layout.setAlignment(Qt.AlignCenter)
         icon_layout.setContentsMargins(0, 0, 0, 0)
         icon_lbl = QLabel("🔗")
-        icon_lbl.setStyleSheet("font-size: 22px; background: transparent;")
+        icon_lbl.setStyleSheet("font-size: 20px; background: transparent;")
         icon_lbl.setAlignment(Qt.AlignCenter)
         icon_layout.addWidget(icon_lbl)
         hero_layout.addWidget(icon_frame)
@@ -92,17 +123,17 @@ class RecordGroupSummaryDialog(QDialog):
 
         hero_title = QLabel("关联记录汇总")
         hero_title.setStyleSheet(
-            "font-size: 18px; font-weight: bold; color: white; background: transparent;"
+            "font-size: 15px; font-weight: bold; color: white; background: transparent;"
         )
         text_col.addWidget(hero_title)
 
         hero_sub = QLabel(
-            f"{self._group.get('student_name', '')}  ·  "
-            f"{self._group.get('violation_name', '')}  ·  "
+            f"{self._group.get('student_name', '')}\n"
+            f"{self._group.get('violation_name', '')}\n"
             f"合计 -{self._group.get('total_points', 0)} 分"
         )
         hero_sub.setStyleSheet(
-            "font-size: 12px; color: rgba(255,255,255,0.85); background: transparent;"
+            "font-size: 11px; color: rgba(255,255,255,0.85); background: transparent;"
         )
         text_col.addWidget(hero_sub)
         hero_layout.addLayout(text_col, 1)
@@ -114,10 +145,9 @@ class RecordGroupSummaryDialog(QDialog):
         total = self._group.get("total_points", 0)
         max_pts = max((m["points"] for m in members), default=0)
         min_pts = min((m["points"] for m in members), default=0)
-        avg_pts = round(total / count, 1) if count > 0 else 0
 
         grid = QGridLayout()
-        grid.setSpacing(10)
+        grid.setSpacing(8)
 
         stats_def = [
             ("关联记录", f"{count} 条", "#667eea"),
@@ -133,17 +163,17 @@ class RecordGroupSummaryDialog(QDialog):
 
         parent_layout.addLayout(grid)
 
-    def _build_note_and_toolbar(self, parent_layout):
+    def _build_note(self, parent_layout):
         note_text = self._group.get("note", "")
         if note_text:
             note_frame = QFrame()
             note_frame.setStyleSheet(
-                "background-color: #f5f5f5; border-radius: 6px; padding: 8px;"
+                "background-color: #f5f5f5; border-radius: 6px;"
             )
             note_layout = QHBoxLayout(note_frame)
             note_layout.setContentsMargins(8, 6, 8, 6)
             note_icon = QLabel("📋")
-            note_icon.setStyleSheet("font-size: 14px; background: transparent;")
+            note_icon.setStyleSheet("font-size: 13px; background: transparent;")
             note_layout.addWidget(note_icon)
             note_lbl = QLabel(f"备注：{note_text}")
             note_lbl.setWordWrap(True)
@@ -151,10 +181,12 @@ class RecordGroupSummaryDialog(QDialog):
             note_layout.addWidget(note_lbl, 1)
             parent_layout.addWidget(note_frame)
 
+    def _build_date(self, parent_layout):
         date_line = QLabel(f"记录日期：{self._group.get('record_date', '')}")
         date_line.setStyleSheet("font-size: 12px; color: #888888; padding: 2px 0;")
         parent_layout.addWidget(date_line)
 
+    def _build_toolbar(self, parent_layout):
         toolbar = QHBoxLayout()
         toolbar.setSpacing(8)
 
@@ -193,11 +225,11 @@ class RecordGroupSummaryDialog(QDialog):
         self._table.setColumnCount(4)
         self._table.setHorizontalHeaderLabels(["序号", "扣分值", "记录日期", "备注"])
         self._table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Fixed)
-        self._table.setColumnWidth(0, 55)
+        self._table.setColumnWidth(0, 50)
         self._table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Fixed)
-        self._table.setColumnWidth(1, 75)
+        self._table.setColumnWidth(1, 70)
         self._table.horizontalHeader().setSectionResizeMode(2, QHeaderView.Fixed)
-        self._table.setColumnWidth(2, 110)
+        self._table.setColumnWidth(2, 105)
         self._table.horizontalHeader().setSectionResizeMode(3, QHeaderView.Stretch)
         self._table.setAlternatingRowColors(True)
 
@@ -205,6 +237,14 @@ class RecordGroupSummaryDialog(QDialog):
 
         self._populate_table()
         parent_layout.addWidget(self._table, 1)
+
+    def _build_close_button(self, parent_layout):
+        btn_layout = QHBoxLayout()
+        btn_layout.addStretch()
+        close_btn = PushButton("关闭")
+        close_btn.clicked.connect(self.accept)
+        btn_layout.addWidget(close_btn)
+        parent_layout.addLayout(btn_layout)
 
     def _populate_table(self):
         self._table.setRowCount(0)
@@ -268,14 +308,6 @@ class RecordGroupSummaryDialog(QDialog):
             self._displayed_members.sort(key=lambda m: m.get("points", 0), reverse=reverse)
         elif self._sort_col == 2:
             self._displayed_members.sort(key=lambda m: str(m.get("record_date", "")), reverse=reverse)
-
-    def _build_footer(self, parent_layout):
-        btn_layout = QHBoxLayout()
-        btn_layout.addStretch()
-        close_btn = PushButton("关闭")
-        close_btn.clicked.connect(self.accept)
-        btn_layout.addWidget(close_btn)
-        parent_layout.addLayout(btn_layout)
 
     def _make_item(self, text):
         item = QTableWidgetItem(str(text))
