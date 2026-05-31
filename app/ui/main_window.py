@@ -10,6 +10,7 @@ from app.config import Config
 from app.signals import SignalBus
 from app.database import Database
 from app.ui.pages.violation_type_page import ViolationTypePage
+from app.ui.pages.student_page import StudentPage
 
 
 class PlaceholderPage(QWidget):
@@ -79,6 +80,8 @@ class MainWindow(FluentWindow):
         for key, text, pos in nav_items:
             if key == "violation":
                 page = ViolationTypePage(self)
+            elif key == "student":
+                page = StudentPage(self)
             else:
                 page = PlaceholderPage(text, self)
                 page.refresh_data = lambda: None

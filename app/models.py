@@ -185,3 +185,75 @@ class NoteDAO:
         db.connection.execute("DELETE FROM notes WHERE id = ?", (note_id,))
         db.connection.commit()
         return True
+
+
+class StudentDAO:
+    @staticmethod
+    def get_all():
+        db = Database.get_instance()
+        cur = db.connection.execute(
+            "SELECT id, name, created_at FROM students ORDER BY id"
+        )
+        return [dict(row) for row in cur.fetchall()]
+
+    @staticmethod
+    def get_by_id(student_id):
+        db = Database.get_instance()
+        cur = db.connection.execute(
+            "SELECT id, name FROM students WHERE id = ?", (student_id,)
+        )
+        row = cur.fetchone()
+        return dict(row) if row else None
+
+    @staticmethod
+    def add(name):
+        db = Database.get_instance()
+        cur = db.connection.execute(
+            "INSERT INTO students (name) VALUES (?)", (name,)
+        )
+        db.connection.commit()
+        return cur.lastrowid
+
+    @staticmethod
+    def batch_add(names):
+        db = Database.get_instance()
+        records = [(name,) for name in names if name.strip()]
+        cur = db.connection.executemany(
+            "INSERT INTO students (name) VALUES (?)", records
+        )
+        db.connection.commit()
+        return cur.rowcount
+
+    @staticmethod
+    def delete(student_id):
+        db = Database.get_instance()
+        cur = db.connection.execute(
+            "DELETE FROM students WHERE id = ?", (student_id,)
+        )
+        db.connection.commit()
+        return cur.rowcount > 0
+
+    @staticmethod
+    def batch_delete(ids):
+        db = Database.get_instance()
+        placeholders = ",".join("?" * len(ids))
+        cur = db.connection.execute(
+            f"DELETE FROM students WHERE id IN ({placeholders})", list(ids)
+        )
+        db.connection.commit()
+        return cur.rowcount
+
+    @staticmethod
+    def get_total_points(student_id, start_date=None, end_date=None):
+        db = Database.get_instance()
+        if start_date and end_date:
+            cur = db.connection.execute(
+                "SELECT COALESCE(SUM(points), 0) FROM records WHERE student_id = ? AND record_date BETWEEN ? AND ?",
+                (student_id, start_date, end_date),
+            )
+        else:
+            cur = db.connection.execute(
+                "SELECT COALESCE(SUM(points), 0) FROM records WHERE student_id = ?",
+                (student_id,),
+            )
+        return cur.fetchone()[0]
