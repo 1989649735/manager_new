@@ -130,6 +130,19 @@ class NoteCategoryDAO:
         return [dict(row) for row in cur.fetchall()]
 
     @staticmethod
+    def get_with_counts(vt_id):
+        db = Database.get_instance()
+        cur = db.connection.execute(
+            """SELECT nc.id, nc.name,
+                      (SELECT COUNT(*) FROM notes n WHERE n.category_id = nc.id) as count
+               FROM note_categories nc
+               WHERE nc.violation_type_id = ?
+               ORDER BY nc.id""",
+            (vt_id,),
+        )
+        return [dict(row) for row in cur.fetchall()]
+
+    @staticmethod
     def add(vt_id, name):
         db = Database.get_instance()
         cur = db.connection.execute(
@@ -207,6 +220,38 @@ class NoteDAO:
         db.connection.execute("DELETE FROM notes WHERE id = ?", (note_id,))
         db.connection.commit()
         return True
+
+    @staticmethod
+    def update(note_id, content):
+        db = Database.get_instance()
+        db.connection.execute(
+            "UPDATE notes SET content = ? WHERE id = ?", (content, note_id)
+        )
+        db.connection.commit()
+        return True
+
+    @staticmethod
+    def update_category(note_id, cat_id):
+        db = Database.get_instance()
+        db.connection.execute(
+            "UPDATE notes SET category_id = ? WHERE id = ?", (cat_id, note_id)
+        )
+        db.connection.commit()
+        return True
+
+    @staticmethod
+    def search(vt_id, keyword):
+        db = Database.get_instance()
+        cur = db.connection.execute(
+            """SELECT n.id, n.content, n.category_id,
+                      COALESCE(nc.name, '无分类') as category_name
+               FROM notes n
+               LEFT JOIN note_categories nc ON n.category_id = nc.id
+               WHERE n.violation_type_id = ? AND n.content LIKE ?
+               ORDER BY nc.id, n.id""",
+            (vt_id, f"%{keyword}%"),
+        )
+        return [dict(row) for row in cur.fetchall()]
 
 
 class StudentDAO:

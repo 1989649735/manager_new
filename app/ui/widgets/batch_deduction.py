@@ -1,10 +1,9 @@
 from PyQt5.QtCore import Qt, QDate
 from PyQt5.QtWidgets import (
-    QVBoxLayout, QHBoxLayout, QLabel, QTextEdit, QDialog,
-    QListWidget, QListWidgetItem
+    QVBoxLayout, QHBoxLayout, QLabel, QTextEdit, QCheckBox, QListWidget, QListWidgetItem
 )
 from qfluentwidgets import (
-    PushButton, PrimaryPushButton, ComboBox, CalendarPicker,
+    Dialog, PushButton, PrimaryPushButton, ComboBox, CalendarPicker,
     MessageBox, InfoBar, InfoBarPosition
 )
 
@@ -13,11 +12,9 @@ from app.config import Config
 from app.ui.widgets.note_selector import NoteSelector
 
 
-class BatchDeductionDialog(QDialog):
+class BatchDeductionDialog(Dialog):
     def __init__(self, parent=None):
-        super().__init__(parent)
-        self.setWindowTitle("批量扣分")
-        self.setModal(True)
+        super().__init__("批量扣分", "", parent)
         self.resize(550, 500)
         self._students = []
         self._violation_types = []
@@ -134,10 +131,11 @@ class BatchDeductionDialog(QDialog):
                 return
 
         if Config.enable_validation:
+            student_names = [it.text() for it in selected_items]
             from app.ui.widgets.validation_dialog import ValidationDialog
             dialog = ValidationDialog(
-                f"{len(selected_items)}名学生",
-                vt["name"], vt["points"],
+                f"{len(student_names)}名学生",
+                vt["name"], vt["points"], len(student_names),
                 record_date_str, note, self
             )
             if not dialog.exec():
