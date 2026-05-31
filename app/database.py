@@ -67,6 +67,21 @@ class Database:
                 points INTEGER NOT NULL,
                 note TEXT DEFAULT '',
                 record_date DATE NOT NULL,
+                group_id INTEGER,
+                created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE,
+                FOREIGN KEY (violation_type_id) REFERENCES violation_types(id) ON DELETE RESTRICT
+            );
+
+            CREATE TABLE IF NOT EXISTS record_groups (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                student_id INTEGER NOT NULL,
+                student_name TEXT NOT NULL,
+                violation_type_id INTEGER NOT NULL,
+                violation_name TEXT NOT NULL,
+                total_points INTEGER NOT NULL,
+                note TEXT DEFAULT '',
+                record_date DATE NOT NULL,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                 FOREIGN KEY (student_id) REFERENCES students(id) ON DELETE CASCADE,
                 FOREIGN KEY (violation_type_id) REFERENCES violation_types(id) ON DELETE RESTRICT
@@ -79,6 +94,17 @@ class Database:
             CREATE INDEX IF NOT EXISTS idx_note_categories_violation ON note_categories(violation_type_id);
         """)
         conn.commit()
+
+        self._migrate_add_group_id()
+
+    def _migrate_add_group_id(self):
+        conn = self.connection
+        cur = conn.execute("PRAGMA table_info(records)")
+        columns = [row[1] for row in cur.fetchall()]
+        if "group_id" not in columns:
+            conn.execute("ALTER TABLE records ADD COLUMN group_id INTEGER")
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_records_group ON records(group_id)")
+            conn.commit()
 
     def close(self):
         if self._connection:

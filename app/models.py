@@ -254,6 +254,72 @@ class NoteDAO:
         return [dict(row) for row in cur.fetchall()]
 
 
+class RecordGroupDAO:
+    @staticmethod
+    def create(student_id, student_name, vt_id, vt_name, total_points, note, record_date):
+        db = Database.get_instance()
+        cur = db.connection.execute(
+            "INSERT INTO record_groups (student_id, student_name, violation_type_id, violation_name, total_points, note, record_date) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (student_id, student_name, vt_id, vt_name, total_points, note, record_date),
+        )
+        db.connection.commit()
+        return cur.lastrowid
+
+    @staticmethod
+    def get_by_id(group_id):
+        db = Database.get_instance()
+        cur = db.connection.execute(
+            "SELECT id, student_id, student_name, violation_type_id, violation_name, total_points, note, record_date, created_at FROM record_groups WHERE id = ?",
+            (group_id,),
+        )
+        row = cur.fetchone()
+        return dict(row) if row else None
+
+    @staticmethod
+    def get_members(group_id):
+        db = Database.get_instance()
+        cur = db.connection.execute(
+            "SELECT id, student_id, violation_type_id, points, note, record_date, created_at FROM records WHERE group_id = ? ORDER BY id",
+            (group_id,),
+        )
+        return [dict(row) for row in cur.fetchall()]
+
+    @staticmethod
+    def query_group_summaries(student_id=None, violation_type_id=None, start_date=None, end_date=None, note_keyword=None):
+        db = Database.get_instance()
+        conditions = []
+        params = []
+
+        if student_id:
+            conditions.append("rg.student_id = ?")
+            params.append(student_id)
+        if violation_type_id:
+            conditions.append("rg.violation_type_id = ?")
+            params.append(violation_type_id)
+        if start_date:
+            conditions.append("rg.record_date >= ?")
+            params.append(start_date)
+        if end_date:
+            conditions.append("rg.record_date <= ?")
+            params.append(end_date)
+        if note_keyword:
+            conditions.append("rg.note LIKE ?")
+            params.append(f"%{note_keyword}%")
+
+        where = " AND ".join(conditions) if conditions else "1=1"
+        sql = f"""
+            SELECT rg.id as group_id, rg.student_id, rg.student_name,
+                   rg.violation_type_id, rg.violation_name,
+                   rg.total_points, rg.note, rg.record_date, rg.created_at,
+                   (SELECT COUNT(*) FROM records r WHERE r.group_id = rg.id) as member_count
+            FROM record_groups rg
+            WHERE {where}
+            ORDER BY rg.record_date DESC, rg.id DESC
+        """
+        cur = db.connection.execute(sql, params)
+        return [dict(row) for row in cur.fetchall()]
+
+
 class StudentDAO:
     @staticmethod
     def get_all():
@@ -357,22 +423,23 @@ class RecordDAO:
         return dict(row) if row else None
 
     @staticmethod
-    def add(student_id, vt_id, points, note, record_date):
+    def add(student_id, vt_id, points, note, record_date, group_id=None):
         db = Database.get_instance()
         cur = db.connection.execute(
-            "INSERT INTO records (student_id, violation_type_id, points, note, record_date) VALUES (?, ?, ?, ?, ?)",
-            (student_id, vt_id, points, note, record_date),
+            "INSERT INTO records (student_id, violation_type_id, points, note, record_date, group_id) VALUES (?, ?, ?, ?, ?, ?)",
+            (student_id, vt_id, points, note, record_date, group_id),
         )
         db.connection.commit()
         return cur.lastrowid
 
     @staticmethod
     @safe_db()
-    def batch_add(records):
+    def batch_add(records, group_id=None):
         db = Database.get_instance()
+        data = [(*r, group_id) for r in records]
         cur = db.connection.executemany(
-            "INSERT INTO records (student_id, violation_type_id, points, note, record_date) VALUES (?, ?, ?, ?, ?)",
-            records,
+            "INSERT INTO records (student_id, violation_type_id, points, note, record_date, group_id) VALUES (?, ?, ?, ?, ?, ?)",
+            data,
         )
         db.connection.commit()
         return cur.rowcount
@@ -397,7 +464,7 @@ class RecordDAO:
     @staticmethod
     def query(student_id=None, violation_type_id=None, start_date=None, end_date=None, note_keyword=None):
         db = Database.get_instance()
-        conditions = []
+        conditions = ["r.group_id IS NULL"]
         params = []
 
         if student_id:
@@ -416,7 +483,7 @@ class RecordDAO:
             conditions.append("r.note LIKE ?")
             params.append(f"%{note_keyword}%")
 
-        where = " AND ".join(conditions) if conditions else "1=1"
+        where = " AND ".join(conditions)
         sql = f"""
             SELECT r.id, r.student_id, s.name as student_name,
                    r.violation_type_id, v.name as violation_name,

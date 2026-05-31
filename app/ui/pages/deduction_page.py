@@ -8,7 +8,7 @@ from qfluentwidgets import (
     CalendarPicker, MessageBox, InfoBar, InfoBarPosition, CardWidget
 )
 
-from app.models import StudentDAO, ViolationTypeDAO, RecordDAO
+from app.models import StudentDAO, ViolationTypeDAO, RecordDAO, RecordGroupDAO
 from app.signals import SignalBus
 from app.config import Config
 from app.ui.widgets.note_selector import NoteSelector
@@ -201,8 +201,13 @@ class DeductionPage(QWidget):
         if count == 1:
             RecordDAO.add(student_id, vt["id"], points, note, record_date_str)
         else:
+            total_points = points * count
+            group_id = RecordGroupDAO.create(
+                student_id, student_name, vt["id"], vt["name"],
+                total_points, note, record_date_str
+            )
             records = [(student_id, vt["id"], points, note, record_date_str) for _ in range(count)]
-            RecordDAO.batch_add(records)
+            RecordDAO.batch_add(records, group_id=group_id)
 
         self._note_edit.clear()
         self._load_record_table()

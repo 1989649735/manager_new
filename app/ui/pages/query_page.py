@@ -8,9 +8,11 @@ from qfluentwidgets import (
     CalendarPicker, CardWidget, InfoBar, InfoBarPosition
 )
 
-from app.models import StudentDAO, ViolationTypeDAO, RecordDAO
+from app.models import StudentDAO, ViolationTypeDAO, RecordDAO, RecordGroupDAO
 from app.signals import SignalBus
 from app.ui.utils_notifications import show_info_bar
+from app.ui.widgets.record_detail_dialog import RecordDetailDialog
+from app.ui.widgets.record_group_detail_dialog import RecordGroupSummaryDialog
 
 
 class QueryPage(QWidget):
@@ -19,6 +21,7 @@ class QueryPage(QWidget):
         self._signal_bus = SignalBus.get_instance()
         self._students = []
         self._violation_types = []
+        self._results = []
         self._setup_ui()
         self._connect_signals()
         self.refresh_data()
@@ -92,16 +95,18 @@ class QueryPage(QWidget):
         self._table = TableWidget(self)
         self._table.setBorderVisible(True)
         self._table.setBorderRadius(8)
-        self._table.setColumnCount(5)
-        self._table.setHorizontalHeaderLabels(["时间", "学生", "违规类型", "扣分值", "备注"])
+        self._table.setColumnCount(6)
+        self._table.setHorizontalHeaderLabels(["类型", "时间", "学生", "违规类型", "扣分值", "备注"])
         self._table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Fixed)
-        self._table.setColumnWidth(0, 110)
+        self._table.setColumnWidth(0, 60)
         self._table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Fixed)
-        self._table.setColumnWidth(1, 100)
-        self._table.horizontalHeader().setSectionResizeMode(2, QHeaderView.Stretch)
-        self._table.horizontalHeader().setSectionResizeMode(3, QHeaderView.Fixed)
-        self._table.setColumnWidth(3, 80)
-        self._table.horizontalHeader().setSectionResizeMode(4, QHeaderView.Stretch)
+        self._table.setColumnWidth(1, 110)
+        self._table.horizontalHeader().setSectionResizeMode(2, QHeaderView.Fixed)
+        self._table.setColumnWidth(2, 100)
+        self._table.horizontalHeader().setSectionResizeMode(3, QHeaderView.Stretch)
+        self._table.horizontalHeader().setSectionResizeMode(4, QHeaderView.Fixed)
+        self._table.setColumnWidth(4, 80)
+        self._table.horizontalHeader().setSectionResizeMode(5, QHeaderView.Stretch)
         self._table.doubleClicked.connect(self._on_double_click)
         table_layout.addWidget(self._table)
 
@@ -136,7 +141,7 @@ class QueryPage(QWidget):
             for n in notes:
                 self._note_combo.addItem(n["content"], userData=n["content"])
 
-    def _do_query(self):
+    def _get_query_params(self):
         student_idx = self._student_combo.currentIndex()
         violation_idx = self._violation_combo.currentIndex()
         note_idx = self._note_combo.currentIndex()
@@ -160,10 +165,31 @@ class QueryPage(QWidget):
         if note_idx > 0:
             note_kw = self._note_combo.currentText()
 
-        self._results = RecordDAO.query(
+        return student_id, vt_id, start, end, note_kw
+
+    def _do_query(self):
+        student_id, vt_id, start, end, note_kw = self._get_query_params()
+
+        individual_records = RecordDAO.query(
             student_id=student_id, violation_type_id=vt_id,
             start_date=start, end_date=end, note_keyword=note_kw,
         )
+
+        group_summaries = RecordGroupDAO.query_group_summaries(
+            student_id=student_id, violation_type_id=vt_id,
+            start_date=start, end_date=end, note_keyword=note_kw,
+        )
+
+        self._results = []
+        for rec in individual_records:
+            rec["_type"] = "record"
+            self._results.append(rec)
+        for grp in group_summaries:
+            grp["_type"] = "group"
+            self._results.append(grp)
+
+        self._results.sort(key=lambda r: r.get("record_date", ""), reverse=True)
+
         self._show_results()
 
     def _show_results(self):
@@ -172,7 +198,7 @@ class QueryPage(QWidget):
 
         if not self._results:
             self._table.setRowCount(1)
-            self._table.setSpan(0, 0, 1, 5)
+            self._table.setSpan(0, 0, 1, 6)
             empty_item = QTableWidgetItem("无记录")
             empty_item.setTextAlignment(Qt.AlignCenter)
             empty_item.setForeground(Qt.gray)
@@ -185,11 +211,37 @@ class QueryPage(QWidget):
 
         for row_idx, rec in enumerate(self._results):
             self._table.insertRow(row_idx)
-            self._table.setItem(row_idx, 0, self._make_item(str(rec.get("record_date", rec.get("created_at", "")))))
-            self._table.setItem(row_idx, 1, self._make_item(rec["student_name"]))
-            self._table.setItem(row_idx, 2, self._make_item(rec["violation_name"]))
-            self._table.setItem(row_idx, 3, self._make_item(str(rec["points"])))
-            self._table.setItem(row_idx, 4, self._make_item(rec.get("note", "")))
+
+            if rec["_type"] == "group":
+                type_item = QTableWidgetItem("🔗关联")
+                type_item.setTextAlignment(Qt.AlignCenter)
+                type_item.setToolTip(f"关联 {rec.get('member_count', 0)} 条记录")
+                self._table.setItem(row_idx, 0, type_item)
+
+                self._table.setItem(row_idx, 1, self._make_item(str(rec.get("record_date", ""))))
+                self._table.setItem(row_idx, 2, self._make_item(rec.get("student_name", "")))
+                self._table.setItem(row_idx, 3, self._make_item(rec.get("violation_name", "")))
+
+                points_item = QTableWidgetItem(f"-{rec.get('total_points', 0)}")
+                points_item.setTextAlignment(Qt.AlignCenter)
+                bold_font = points_item.font()
+                bold_font.setBold(True)
+                points_item.setFont(bold_font)
+                points_item.setForeground(Qt.red)
+                self._table.setItem(row_idx, 4, points_item)
+
+                note_text = rec.get("note", "")
+                self._table.setItem(row_idx, 5, self._make_item(note_text))
+            else:
+                type_item = QTableWidgetItem("单条")
+                type_item.setTextAlignment(Qt.AlignCenter)
+                self._table.setItem(row_idx, 0, type_item)
+
+                self._table.setItem(row_idx, 1, self._make_item(str(rec.get("record_date", rec.get("created_at", "")))))
+                self._table.setItem(row_idx, 2, self._make_item(rec["student_name"]))
+                self._table.setItem(row_idx, 3, self._make_item(rec["violation_name"]))
+                self._table.setItem(row_idx, 4, self._make_item(str(rec["points"])))
+                self._table.setItem(row_idx, 5, self._make_item(rec.get("note", "")))
 
     def _make_item(self, text):
         item = QTableWidgetItem(str(text))
@@ -198,8 +250,16 @@ class QueryPage(QWidget):
 
     def _on_double_click(self, index):
         row = index.row()
-        if row < len(self._results):
-            self._signal_bus.navigate_to_query.emit(self._results[row]["student_name"])
+        if row >= len(self._results):
+            return
+
+        rec = self._results[row]
+        if rec["_type"] == "group":
+            dialog = RecordGroupSummaryDialog(rec, self)
+            dialog.exec()
+        else:
+            dialog = RecordDetailDialog(rec, self)
+            dialog.exec()
 
     def _export_results(self):
         if not self._results:
@@ -209,5 +269,16 @@ class QueryPage(QWidget):
         if not filepath:
             return
         from app.utils.excel_handler import ExcelHandler
-        ExcelHandler.export_records(self._results, filepath)
+        export_data = []
+        for rec in self._results:
+            row_data = {
+                "record_date": rec.get("record_date", ""),
+                "student_name": rec.get("student_name", ""),
+                "violation_name": rec.get("violation_name", ""),
+                "points": rec.get("total_points", rec.get("points", 0)),
+                "note": rec.get("note", ""),
+                "type": "关联" if rec["_type"] == "group" else "单条",
+            }
+            export_data.append(row_data)
+        ExcelHandler.export_records(export_data, filepath)
         show_info_bar(self, "成功", "查询结果已导出", success=True)
