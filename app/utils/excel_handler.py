@@ -1,5 +1,6 @@
 import openpyxl
 import logging
+from datetime import date
 from openpyxl.styles import Font, Alignment, PatternFill, Border, Side
 
 _logger = logging.getLogger(__name__)
@@ -134,7 +135,7 @@ class ExcelHandler:
     def export_all_data(db, dirpath):
         try:
             import os
-            filepath = os.path.join(dirpath, "全部数据.xlsx")
+            filepath = os.path.join(dirpath, f"全部数据_{date.today().strftime('%Y%m%d')}.xlsx")
             wb = openpyxl.Workbook()
 
             tables = {

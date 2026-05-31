@@ -3,6 +3,7 @@ from PyQt5.QtWidgets import (
     QVBoxLayout, QHBoxLayout, QLabel, QHeaderView, QWidget,
     QFileDialog, QDialog, QTextEdit, QCheckBox, QTableWidgetItem
 )
+from datetime import date
 from qfluentwidgets import (
     TableWidget, PushButton, PrimaryPushButton, LineEdit,
     MessageBox, InfoBar, InfoBarPosition, CardWidget
@@ -186,7 +187,7 @@ class StudentPage(QWidget):
 
     def _export_template(self):
         filepath, _ = QFileDialog.getSaveFileName(
-            self, "保存模板", "学生导入模板.xlsx", "Excel文件 (*.xlsx)"
+            self, "保存模板", f"学生导入模板_{date.today().strftime('%Y%m%d')}.xlsx", "Excel文件 (*.xlsx)"
         )
         if not filepath:
             return

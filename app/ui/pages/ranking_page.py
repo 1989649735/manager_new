@@ -3,6 +3,7 @@ from PyQt5.QtWidgets import (
     QVBoxLayout, QHBoxLayout, QLabel, QHeaderView, QWidget,
     QTableWidgetItem, QFileDialog
 )
+from datetime import date
 from qfluentwidgets import (
     TableWidget, PushButton, PrimaryPushButton, CalendarPicker, CardWidget
 )
@@ -109,7 +110,7 @@ class RankingPage(QWidget):
         if not self._ranking_data:
             show_info_bar(self, "提示", "没有可导出的排名数据", success=False)
             return
-        filepath, _ = QFileDialog.getSaveFileName(self, "导出排名表", "班级排名.xlsx", "Excel (*.xlsx)")
+        filepath, _ = QFileDialog.getSaveFileName(self, "导出排名表", f"班级排名_{date.today().strftime('%Y%m%d')}.xlsx", "Excel (*.xlsx)")
         if not filepath:
             return
         from app.utils.excel_handler import ExcelHandler

@@ -3,6 +3,7 @@ from PyQt5.QtWidgets import (
     QVBoxLayout, QHBoxLayout, QLabel, QHeaderView, QWidget,
     QTableWidgetItem, QFileDialog
 )
+from datetime import date
 from qfluentwidgets import (
     TableWidget, PushButton, PrimaryPushButton, ComboBox,
     CalendarPicker, CardWidget, InfoBar, InfoBarPosition
@@ -265,7 +266,7 @@ class QueryPage(QWidget):
         if not self._results:
             show_info_bar(self, "提示", "没有可导出的查询结果", success=False)
             return
-        filepath, _ = QFileDialog.getSaveFileName(self, "导出查询结果", "查询结果.xlsx", "Excel (*.xlsx)")
+        filepath, _ = QFileDialog.getSaveFileName(self, "导出查询结果", f"查询结果_{date.today().strftime('%Y%m%d')}.xlsx", "Excel (*.xlsx)")
         if not filepath:
             return
         from app.utils.excel_handler import ExcelHandler

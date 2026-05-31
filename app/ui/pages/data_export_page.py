@@ -1,5 +1,6 @@
 import os
 import tempfile
+from datetime import date
 
 from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import (
@@ -71,7 +72,7 @@ class DataExportPage(QWidget):
                               isClosable=True, position=InfoBarPosition.TOP, duration=3000, parent=self)
 
     def _export_zip(self):
-        filepath, _ = QFileDialog.getSaveFileName(self, "导出数据", "班级数据备份.zip", "ZIP文件 (*.zip)")
+        filepath, _ = QFileDialog.getSaveFileName(self, "导出数据", f"班级数据备份_{date.today().strftime('%Y%m%d')}.zip", "ZIP文件 (*.zip)")
         if not filepath:
             return
         try:

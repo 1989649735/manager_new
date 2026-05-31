@@ -105,8 +105,8 @@ class DeductionPage(QWidget):
         self._record_table.setBorderVisible(True)
         self._record_table.setBorderRadius(8)
         self._record_table.setWordWrap(False)
-        self._record_table.setColumnCount(5)
-        self._record_table.setHorizontalHeaderLabels(["ID", "学生", "违规类型", "扣分值", "备注"])
+        self._record_table.setColumnCount(6)
+        self._record_table.setHorizontalHeaderLabels(["ID", "学生", "违规类型", "扣分值", "备注", "关联"])
         self._record_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.Fixed)
         self._record_table.setColumnWidth(0, 60)
         self._record_table.horizontalHeader().setSectionResizeMode(1, QHeaderView.Fixed)
@@ -115,6 +115,8 @@ class DeductionPage(QWidget):
         self._record_table.horizontalHeader().setSectionResizeMode(3, QHeaderView.Fixed)
         self._record_table.setColumnWidth(3, 80)
         self._record_table.horizontalHeader().setSectionResizeMode(4, QHeaderView.Stretch)
+        self._record_table.horizontalHeader().setSectionResizeMode(5, QHeaderView.Fixed)
+        self._record_table.setColumnWidth(5, 60)
         self._record_table.doubleClicked.connect(self._on_record_double_click)
 
         table_layout.addWidget(self._record_table)
@@ -151,6 +153,12 @@ class DeductionPage(QWidget):
             self._record_table.setItem(row_idx, 2, self._make_item(rec["violation_name"]))
             self._record_table.setItem(row_idx, 3, self._make_item(str(rec["points"])))
             self._record_table.setItem(row_idx, 4, self._make_item(rec.get("note", "")))
+            if rec.get("group_id"):
+                group_item = self._make_item("🔗")
+                group_item.setToolTip("关联记录")
+                self._record_table.setItem(row_idx, 5, group_item)
+            else:
+                self._record_table.setItem(row_idx, 5, self._make_item(""))
 
     def _make_item(self, text):
         item = QTableWidgetItem(str(text))

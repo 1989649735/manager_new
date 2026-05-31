@@ -285,6 +285,21 @@ class RecordGroupDAO:
         return [dict(row) for row in cur.fetchall()]
 
     @staticmethod
+    def delete_group(group_id):
+        db = Database.get_instance()
+        db.connection.execute("DELETE FROM records WHERE group_id = ?", (group_id,))
+        db.connection.execute("DELETE FROM record_groups WHERE id = ?", (group_id,))
+        db.connection.commit()
+        return True
+
+    @staticmethod
+    def remove_record_from_group(record_id):
+        db = Database.get_instance()
+        db.connection.execute("UPDATE records SET group_id = NULL WHERE id = ?", (record_id,))
+        db.connection.commit()
+        return True
+
+    @staticmethod
     def query_group_summaries(student_id=None, violation_type_id=None, start_date=None, end_date=None, note_keyword=None):
         db = Database.get_instance()
         conditions = []
@@ -399,7 +414,7 @@ class RecordDAO:
         cur = db.connection.execute("""
             SELECT r.id, r.student_id, s.name as student_name,
                    r.violation_type_id, v.name as violation_name,
-                   r.points, r.note, r.record_date, r.created_at
+                   r.points, r.note, r.record_date, r.created_at, r.group_id
             FROM records r
             JOIN students s ON r.student_id = s.id
             JOIN violation_types v ON r.violation_type_id = v.id
@@ -413,7 +428,7 @@ class RecordDAO:
         cur = db.connection.execute("""
             SELECT r.id, r.student_id, s.name as student_name,
                    r.violation_type_id, v.name as violation_name,
-                   r.points, r.note, r.record_date, r.created_at
+                   r.points, r.note, r.record_date, r.created_at, r.group_id
             FROM records r
             JOIN students s ON r.student_id = s.id
             JOIN violation_types v ON r.violation_type_id = v.id
@@ -421,6 +436,13 @@ class RecordDAO:
         """, (record_id,))
         row = cur.fetchone()
         return dict(row) if row else None
+
+    @staticmethod
+    def get_group_id(record_id):
+        db = Database.get_instance()
+        cur = db.connection.execute("SELECT group_id FROM records WHERE id = ?", (record_id,))
+        row = cur.fetchone()
+        return row[0] if row else None
 
     @staticmethod
     def add(student_id, vt_id, points, note, record_date, group_id=None):
