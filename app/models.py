@@ -295,7 +295,20 @@ class RecordGroupDAO:
     @staticmethod
     def remove_record_from_group(record_id):
         db = Database.get_instance()
+        cur = db.connection.execute("SELECT group_id FROM records WHERE id = ?", (record_id,))
+        row = cur.fetchone()
+        if not row or not row[0]:
+            return True
+        gid = row[0]
         db.connection.execute("UPDATE records SET group_id = NULL WHERE id = ?", (record_id,))
+        cur = db.connection.execute(
+            "SELECT COALESCE(SUM(points), 0), COUNT(*) FROM records WHERE group_id = ?", (gid,)
+        )
+        new_total, remaining = cur.fetchone()
+        if remaining > 0:
+            db.connection.execute(
+                "UPDATE record_groups SET total_points = ? WHERE id = ?", (new_total, gid)
+            )
         db.connection.commit()
         return True
 

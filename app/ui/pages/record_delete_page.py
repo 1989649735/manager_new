@@ -1,7 +1,7 @@
 from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import (
     QVBoxLayout, QHBoxLayout, QLabel, QHeaderView, QWidget, QCheckBox,
-    QTableWidgetItem, QDialog
+    QTableWidgetItem, QDialog, QPushButton
 )
 from qfluentwidgets import (
     TableWidget, PushButton, PrimaryPushButton, MessageBox,
@@ -221,10 +221,12 @@ class RecordDeletePage(QWidget):
         only_btn.clicked.connect(do_only)
         btn_layout.addWidget(only_btn)
 
-        all_btn = PushButton("删除全部关联")
+        all_btn = QPushButton("删除全部关联")
         all_btn.setStyleSheet(
-            "PushButton { background-color: #e74856; color: white; border-radius: 6px; }"
-            "PushButton:hover { background-color: #d6303a; }"
+            "QPushButton { background-color: #e74856; color: white; border: none; "
+            "border-radius: 6px; padding: 8px 16px; font-size: 13px; font-weight: bold; }"
+            "QPushButton:hover { background-color: #d6303a; }"
+            "QPushButton:pressed { background-color: #c12e36; }"
         )
         all_btn.setToolTip("删除选中记录所在关联组的所有记录（含未选中的关联记录）")
 
