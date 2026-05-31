@@ -1,8 +1,28 @@
+import logging
+import functools
+
+_logger = logging.getLogger(__name__)
+
+
+def safe_db(name=None):
+    def decorator(func):
+        @functools.wraps(func)
+        def wrapper(*args, **kwargs):
+            op_name = name or func.__name__
+            try:
+                return func(*args, **kwargs)
+            except Exception as e:
+                _logger.error(f"DB operation '{op_name}' failed: {e}", exc_info=True)
+                raise RuntimeError(f"数据库操作失败({op_name}): {e}") from e
+        return wrapper
+    return decorator
+
 from app.database import Database
 
 
 class ViolationTypeDAO:
     @staticmethod
+    @safe_db()
     def get_all():
         db = Database.get_instance()
         cur = db.connection.execute(
@@ -20,6 +40,7 @@ class ViolationTypeDAO:
         return dict(row) if row else None
 
     @staticmethod
+    @safe_db()
     def add(name, points):
         db = Database.get_instance()
         cur = db.connection.execute(
@@ -30,6 +51,7 @@ class ViolationTypeDAO:
         return cur.lastrowid
 
     @staticmethod
+    @safe_db()
     def batch_add(items):
         db = Database.get_instance()
         cur = db.connection.executemany(
@@ -300,6 +322,7 @@ class RecordDAO:
         return cur.lastrowid
 
     @staticmethod
+    @safe_db()
     def batch_add(records):
         db = Database.get_instance()
         cur = db.connection.executemany(
