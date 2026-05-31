@@ -269,7 +269,11 @@ class RecordGroupDAO:
     def get_by_id(group_id):
         db = Database.get_instance()
         cur = db.connection.execute(
-            "SELECT id, student_id, student_name, violation_type_id, violation_name, total_points, note, record_date, created_at FROM record_groups WHERE id = ?",
+            """SELECT rg.id as group_id, rg.student_id, rg.student_name,
+                      rg.violation_type_id, rg.violation_name,
+                      rg.total_points, rg.note, rg.record_date, rg.created_at,
+                      (SELECT COUNT(*) FROM records r WHERE r.group_id = rg.id) as member_count
+               FROM record_groups rg WHERE rg.id = ?""",
             (group_id,),
         )
         row = cur.fetchone()
