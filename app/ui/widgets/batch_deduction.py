@@ -77,7 +77,7 @@ class BatchDeductionDialog(Dialog):
         self._violation_types = ViolationTypeDAO.get_all()
         self._violation_combo.addItem("请选择违规类型", None)
         for vt in self._violation_types:
-            self._violation_combo.addItem(f"{vt['name']} (-{vt['points']}分)", vt["id"])
+            self._violation_combo.addItem(f"{vt['name']} (-{vt['points']}分)", userData=vt["id"])
 
         self._student_list.clear()
         self._students = StudentDAO.get_all()

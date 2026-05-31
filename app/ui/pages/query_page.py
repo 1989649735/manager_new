@@ -113,7 +113,7 @@ class QueryPage(QWidget):
         self._students = StudentDAO.get_all()
         self._student_combo.addItem("全部学生", None)
         for s in self._students:
-            self._student_combo.addItem(s["name"], s["id"])
+            self._student_combo.addItem(s["name"], userData=s["id"])
 
     def _load_violation_types(self):
         self._violation_combo.blockSignals(True)
@@ -121,7 +121,7 @@ class QueryPage(QWidget):
         self._violation_types = ViolationTypeDAO.get_all()
         self._violation_combo.addItem("全部类型", None)
         for vt in self._violation_types:
-            self._violation_combo.addItem(vt["name"], vt["id"])
+            self._violation_combo.addItem(vt["name"], userData=vt["id"])
         self._violation_combo.blockSignals(False)
         self._on_violation_filter_changed(0)
 
@@ -133,7 +133,7 @@ class QueryPage(QWidget):
             from app.models import NoteDAO
             notes = NoteDAO.get_by_violation_type(vt_id)
             for n in notes:
-                self._note_combo.addItem(n["content"], n["content"])
+                self._note_combo.addItem(n["content"], userData=n["content"])
 
     def _do_query(self):
         student_idx = self._student_combo.currentIndex()
