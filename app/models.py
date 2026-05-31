@@ -257,3 +257,176 @@ class StudentDAO:
                 (student_id,),
             )
         return cur.fetchone()[0]
+
+
+class RecordDAO:
+    @staticmethod
+    def get_all():
+        db = Database.get_instance()
+        cur = db.connection.execute("""
+            SELECT r.id, r.student_id, s.name as student_name,
+                   r.violation_type_id, v.name as violation_name,
+                   r.points, r.note, r.record_date, r.created_at
+            FROM records r
+            JOIN students s ON r.student_id = s.id
+            JOIN violation_types v ON r.violation_type_id = v.id
+            ORDER BY r.id DESC
+        """)
+        return [dict(row) for row in cur.fetchall()]
+
+    @staticmethod
+    def get_by_id(record_id):
+        db = Database.get_instance()
+        cur = db.connection.execute("""
+            SELECT r.id, r.student_id, s.name as student_name,
+                   r.violation_type_id, v.name as violation_name,
+                   r.points, r.note, r.record_date, r.created_at
+            FROM records r
+            JOIN students s ON r.student_id = s.id
+            JOIN violation_types v ON r.violation_type_id = v.id
+            WHERE r.id = ?
+        """, (record_id,))
+        row = cur.fetchone()
+        return dict(row) if row else None
+
+    @staticmethod
+    def add(student_id, vt_id, points, note, record_date):
+        db = Database.get_instance()
+        cur = db.connection.execute(
+            "INSERT INTO records (student_id, violation_type_id, points, note, record_date) VALUES (?, ?, ?, ?, ?)",
+            (student_id, vt_id, points, note, record_date),
+        )
+        db.connection.commit()
+        return cur.lastrowid
+
+    @staticmethod
+    def batch_add(records):
+        db = Database.get_instance()
+        cur = db.connection.executemany(
+            "INSERT INTO records (student_id, violation_type_id, points, note, record_date) VALUES (?, ?, ?, ?, ?)",
+            records,
+        )
+        db.connection.commit()
+        return cur.rowcount
+
+    @staticmethod
+    def delete(record_id):
+        db = Database.get_instance()
+        cur = db.connection.execute("DELETE FROM records WHERE id = ?", (record_id,))
+        db.connection.commit()
+        return cur.rowcount > 0
+
+    @staticmethod
+    def batch_delete(ids):
+        db = Database.get_instance()
+        placeholders = ",".join("?" * len(ids))
+        cur = db.connection.execute(
+            f"DELETE FROM records WHERE id IN ({placeholders})", list(ids)
+        )
+        db.connection.commit()
+        return cur.rowcount
+
+    @staticmethod
+    def query(student_id=None, violation_type_id=None, start_date=None, end_date=None, note_keyword=None):
+        db = Database.get_instance()
+        conditions = []
+        params = []
+
+        if student_id:
+            conditions.append("r.student_id = ?")
+            params.append(student_id)
+        if violation_type_id:
+            conditions.append("r.violation_type_id = ?")
+            params.append(violation_type_id)
+        if start_date:
+            conditions.append("r.record_date >= ?")
+            params.append(start_date)
+        if end_date:
+            conditions.append("r.record_date <= ?")
+            params.append(end_date)
+        if note_keyword:
+            conditions.append("r.note LIKE ?")
+            params.append(f"%{note_keyword}%")
+
+        where = " AND ".join(conditions) if conditions else "1=1"
+        sql = f"""
+            SELECT r.id, r.student_id, s.name as student_name,
+                   r.violation_type_id, v.name as violation_name,
+                   r.points, r.note, r.record_date, r.created_at
+            FROM records r
+            JOIN students s ON r.student_id = s.id
+            JOIN violation_types v ON r.violation_type_id = v.id
+            WHERE {where}
+            ORDER BY r.record_date DESC, r.id DESC
+        """
+        cur = db.connection.execute(sql, params)
+        return [dict(row) for row in cur.fetchall()]
+
+    @staticmethod
+    def get_ranking(start_date=None, end_date=None):
+        db = Database.get_instance()
+        if start_date and end_date:
+            cur = db.connection.execute("""
+                SELECT s.id, s.name, COALESCE(SUM(r.points), 0) as total_points
+                FROM students s
+                LEFT JOIN records r ON s.id = r.student_id AND r.record_date BETWEEN ? AND ?
+                GROUP BY s.id, s.name
+                ORDER BY total_points DESC
+            """, (start_date, end_date))
+        else:
+            cur = db.connection.execute("""
+                SELECT s.id, s.name, COALESCE(SUM(r.points), 0) as total_points
+                FROM students s
+                LEFT JOIN records r ON s.id = r.student_id
+                GROUP BY s.id, s.name
+                ORDER BY total_points DESC
+            """)
+        return [dict(row) for row in cur.fetchall()]
+
+    @staticmethod
+    def get_statistics(start_date=None, end_date=None):
+        db = Database.get_instance()
+
+        if start_date and end_date:
+            total_count = db.connection.execute(
+                "SELECT COUNT(*) FROM records WHERE record_date BETWEEN ? AND ?",
+                (start_date, end_date)
+            ).fetchone()[0]
+            total_points = db.connection.execute(
+                "SELECT COALESCE(SUM(points), 0) FROM records WHERE record_date BETWEEN ? AND ?",
+                (start_date, end_date)
+            ).fetchone()[0]
+            top_student = db.connection.execute("""
+                SELECT s.name, COALESCE(SUM(r.points), 0) as pts
+                FROM records r JOIN students s ON r.student_id = s.id
+                WHERE r.record_date BETWEEN ? AND ?
+                GROUP BY s.id ORDER BY pts DESC LIMIT 1
+            """, (start_date, end_date)).fetchone()
+            top_violation = db.connection.execute("""
+                SELECT v.name, COUNT(*) as cnt
+                FROM records r JOIN violation_types v ON r.violation_type_id = v.id
+                WHERE r.record_date BETWEEN ? AND ?
+                GROUP BY v.id ORDER BY cnt DESC LIMIT 1
+            """, (start_date, end_date)).fetchone()
+        else:
+            total_count = db.connection.execute("SELECT COUNT(*) FROM records").fetchone()[0]
+            total_points = db.connection.execute("SELECT COALESCE(SUM(points), 0) FROM records").fetchone()[0]
+            top_student = db.connection.execute("""
+                SELECT s.name, COALESCE(SUM(r.points), 0) as pts
+                FROM records r JOIN students s ON r.student_id = s.id
+                GROUP BY s.id ORDER BY pts DESC LIMIT 1
+            """).fetchone()
+            top_violation = db.connection.execute("""
+                SELECT v.name, COUNT(*) as cnt
+                FROM records r JOIN violation_types v ON r.violation_type_id = v.id
+                GROUP BY v.id ORDER BY cnt DESC LIMIT 1
+            """).fetchone()
+
+        return {
+            "total_count": total_count,
+            "total_points": total_points,
+            "top_student": top_student["name"] if top_student else "无",
+            "top_student_pts": top_student["pts"] if top_student else 0,
+            "top_violation": top_violation["name"] if top_violation else "无",
+            "top_violation_cnt": top_violation["cnt"] if top_violation else 0,
+        }
