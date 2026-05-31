@@ -1,11 +1,11 @@
 from PyQt5.QtCore import Qt, QDate
 from PyQt5.QtWidgets import (
     QVBoxLayout, QHBoxLayout, QLabel, QHeaderView, QWidget,
-    QTableWidgetItem, QTextEdit, QSpinBox, QAbstractItemView
+    QTableWidgetItem, QTextEdit, QAbstractItemView
 )
 from qfluentwidgets import (
     TableWidget, PushButton, PrimaryPushButton, ComboBox,
-    CalendarPicker, MessageBox, InfoBar, InfoBarPosition, CardWidget
+    CalendarPicker, MessageBox, InfoBar, InfoBarPosition, CardWidget, SpinBox
 )
 
 from app.models import StudentDAO, ViolationTypeDAO, RecordDAO
@@ -52,21 +52,15 @@ class DeductionPage(QWidget):
         self._violation_combo.currentIndexChanged.connect(self._on_violation_changed)
         row1.addWidget(self._violation_combo)
 
-        row1.addWidget(QLabel("次数:"))
-        self._count_spin = QSpinBox()
-        self._count_spin.setRange(1, 100)
-        self._count_spin.setValue(1)
-        self._count_spin.setFixedWidth(70)
-        row1.addWidget(self._count_spin)
+        row1.addWidget(QLabel("扣分值:"))
+        self._points_spin = SpinBox()
+        self._points_spin.setRange(1, 999)
+        self._points_spin.setValue(0)
+        self._points_spin.setFixedWidth(80)
+        row1.addWidget(self._points_spin)
         form_layout.addLayout(row1)
 
         row2 = QHBoxLayout()
-        row2.addWidget(QLabel("扣分值:"))
-        self._points_label = QLabel("—")
-        self._points_label.setStyleSheet("font-size: 16px; font-weight: bold; color: #e74856;")
-        self._points_label.setMinimumWidth(50)
-        row2.addWidget(self._points_label)
-
         row2.addWidget(QLabel("记录日期:"))
         self._date_picker = CalendarPicker()
         self._date_picker.setDate(QDate.currentDate())
@@ -136,10 +130,10 @@ class DeductionPage(QWidget):
 
     def _on_violation_changed(self, index):
         if index <= 0 or index > len(self._violation_types):
-            self._points_label.setText("—")
+            self._points_spin.setValue(0)
             return
         vt = self._violation_types[index - 1]
-        self._points_label.setText(f"-{vt['points']}")
+        self._points_spin.setValue(vt["points"])
 
     def _load_record_table(self):
         self._record_table.setRowCount(0)
@@ -179,10 +173,14 @@ class DeductionPage(QWidget):
         student_id = self._students[student_idx - 1]["id"]
         student_name = self._students[student_idx - 1]["name"]
         vt = self._violation_types[violation_idx - 1]
-        points = vt["points"]
-        count = self._count_spin.value()
+        points = self._points_spin.value()
         record_date = self._date_picker.getDate()
         record_date_str = record_date.toString("yyyy-MM-dd")
+
+        if points < 1:
+            InfoBar.warning(title="提示", content="扣分值必须大于等于1", orient=Qt.Horizontal,
+                            isClosable=True, position=InfoBarPosition.TOP, duration=2000, parent=self.window())
+            return
 
         if record_date > QDate.currentDate():
             w = MessageBox("日期警告", f"选择的日期 {record_date_str} 晚于今天，确定要继续吗？", self)
@@ -192,23 +190,18 @@ class DeductionPage(QWidget):
         if Config.enable_validation:
             from app.ui.widgets.validation_dialog import ValidationDialog
             dialog = ValidationDialog(
-                student_name, vt["name"], points, count, record_date_str, note, self
+                student_name, vt["name"], points, record_date_str, note, self
             )
             if not dialog.exec():
                 return
 
-        total_count = count
-        if count == 1:
-            RecordDAO.add(student_id, vt["id"], points, note, record_date_str)
-        else:
-            records = [(student_id, vt["id"], points, note, record_date_str) for _ in range(count)]
-            RecordDAO.batch_add(records)
+        RecordDAO.add(student_id, vt["id"], points, note, record_date_str)
 
         self._note_edit.clear()
         self._load_record_table()
         self._signal_bus.data_changed.emit()
         if self.window() and hasattr(self.window(), "show_notification"):
-            self.window().show_notification("成功", f"已为 {student_name} 添加 {total_count} 条扣分记录")
+            self.window().show_notification("成功", f"已为 {student_name} 添加扣分记录 (-{points}分)")
 
     def _open_note_selector(self):
         violation_idx = self._violation_combo.currentIndex()

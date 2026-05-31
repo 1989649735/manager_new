@@ -7,14 +7,14 @@ from qfluentwidgets import PushButton, PrimaryPushButton
 
 
 class ValidationDialog(QDialog):
-    def __init__(self, student_name, violation_name, points, count, date_str, note, parent=None):
+    def __init__(self, student_name, violation_name, points, date_str, note, parent=None):
         super().__init__(parent)
         self.setWindowTitle("录入验证")
         self.setModal(True)
         self.setMinimumWidth(420)
-        self._setup_ui(student_name, violation_name, points, count, date_str, note)
+        self._setup_ui(student_name, violation_name, points, date_str, note)
 
-    def _setup_ui(self, student_name, violation_name, points, count, date_str, note):
+    def _setup_ui(self, student_name, violation_name, points, date_str, note):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(20, 20, 20, 20)
         layout.setSpacing(16)
@@ -38,7 +38,6 @@ class ValidationDialog(QDialog):
             ("学生", student_name),
             ("违规类型", violation_name),
             ("扣分值", f"{points} 分"),
-            ("次数", f"{count} 次"),
             ("日期", date_str),
             ("备注", note),
         ]
