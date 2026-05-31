@@ -1,5 +1,13 @@
 import os
+import sys
 import json
+
+
+def _get_base_dir():
+    if getattr(sys, "frozen", False):
+        return os.path.dirname(sys.executable)
+    return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 
 class Config:
     _instance = None
@@ -34,7 +42,7 @@ class Config:
 
     @classmethod
     def get_db_path(cls):
-        data_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
+        data_dir = os.path.join(_get_base_dir(), "data")
         os.makedirs(data_dir, exist_ok=True)
         return os.path.join(data_dir, "class_violation.db")
 
