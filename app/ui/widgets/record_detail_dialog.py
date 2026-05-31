@@ -18,13 +18,13 @@ class _InfoRow(QFrame):
         layout.setSpacing(4)
 
         lbl = QLabel(label)
-        lbl.setStyleSheet("font-size: 11px; color: #888888; background: transparent;")
+        lbl.setStyleSheet("font-size: 11px; color: #666666; background: transparent;")
         layout.addWidget(lbl)
 
         val = QLabel(str(value) if value else "")
         val.setWordWrap(True)
         val.setTextInteractionFlags(Qt.TextSelectableByMouse)
-        style = "font-size: 14px; font-weight: bold; color: #1a1a1a; background: transparent;"
+        style = "font-size: 14px; font-weight: bold; color: #222222; background: transparent;"
         if accent_color:
             style = f"font-size: 14px; font-weight: bold; color: {accent_color}; background: transparent;"
         val.setStyleSheet(style)
@@ -62,7 +62,7 @@ class RecordDetailDialog(QDialog):
         hero = QFrame()
         hero.setStyleSheet("""
             background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-                stop:0 #f5576c, stop:1 #f093fb);
+                stop:0 #c49090, stop:1 #c4a0a0);
             border-radius: 12px;
         """)
         hero.setMinimumHeight(80)
@@ -150,7 +150,7 @@ class RecordDetailDialog(QDialog):
 
             group_card = QFrame()
             group_card.setStyleSheet(
-                "background-color: #f0f7ff; border: 1px solid #b8d4f0; border-radius: 8px;"
+                "background-color: #f2f5f9; border: 1px solid #c8d6e5; border-radius: 8px;"
             )
             group_layout = QHBoxLayout(group_card)
             group_layout.setContentsMargins(12, 8, 12, 8)
@@ -166,14 +166,14 @@ class RecordDetailDialog(QDialog):
                 f"合计 -{total_pts} 分"
             )
             group_text.setWordWrap(True)
-            group_text.setStyleSheet("font-size: 12px; color: #3a7bd5; background: transparent;")
+            group_text.setStyleSheet("font-size: 12px; color: #5a7da8; background: transparent;")
             group_layout.addWidget(group_text, 1)
 
             parent_layout.addWidget(group_card)
 
     def _build_note(self, parent_layout):
         note_label = QLabel("📋 备注内容")
-        note_label.setStyleSheet("font-size: 13px; font-weight: bold; color: #333333;")
+        note_label.setStyleSheet("font-size: 13px; font-weight: bold; color: #444444;")
         parent_layout.addWidget(note_label)
 
         note_text = self._record.get("note", "")
@@ -187,12 +187,12 @@ class RecordDetailDialog(QDialog):
             note_lbl = QLabel(note_text)
             note_lbl.setWordWrap(True)
             note_lbl.setTextInteractionFlags(Qt.TextSelectableByMouse)
-            note_lbl.setStyleSheet("font-size: 13px; color: #333333; background: transparent;")
+            note_lbl.setStyleSheet("font-size: 13px; color: #444444; background: transparent;")
             note_layout.addWidget(note_lbl)
             parent_layout.addWidget(note_frame)
         else:
             empty = QLabel("（无备注）")
-            empty.setStyleSheet("font-size: 12px; color: #bbbbbb; padding: 8px;")
+            empty.setStyleSheet("font-size: 12px; color: #aaaaaa; padding: 8px;")
             parent_layout.addWidget(empty)
 
     def _build_footer(self, parent_layout):

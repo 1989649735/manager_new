@@ -32,7 +32,7 @@ class _StatCard(CardWidget):
         text_layout = QVBoxLayout()
         text_layout.setSpacing(2)
         lbl_name = QLabel(label)
-        lbl_name.setStyleSheet("font-size: 12px; color: #888888;")
+        lbl_name.setStyleSheet("font-size: 12px; color: #666666;")
         text_layout.addWidget(lbl_name)
         self._val = QLabel(str(value))
         self._val.setStyleSheet(f"font-size: 22px; font-weight: bold; color: {color};")
@@ -92,7 +92,7 @@ class AboutPage(QWidget):
         hero.setStyleSheet("""
             #heroCard {
                 background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-                    stop:0 #4facfe, stop:1 #00f2fe);
+                    stop:0 #7a9ec4, stop:1 #8cb0d4);
                 border-radius: 12px;
             }
         """)
@@ -153,10 +153,10 @@ class AboutPage(QWidget):
         grid.setSpacing(12)
 
         stats_def = [
-            ("👥", "学生总数", 0, "#4facfe"),
-            ("🚩", "违规类型", 0, "#f093fb"),
-            ("📝", "扣分记录", 0, "#f5576c"),
-            ("⚠️", "累计扣分", 0, "#fa8231"),
+            ("👥", "学生总数", 0, "#7a9ec4"),
+            ("🚩", "违规类型", 0, "#b89595"),
+            ("📝", "扣分记录", 0, "#c49090"),
+            ("⚠️", "累计扣分", 0, "#c49a6c"),
         ]
 
         for i, (icon, label, val, color) in enumerate(stats_def):
@@ -194,7 +194,7 @@ class AboutPage(QWidget):
             card_layout.setSpacing(8)
 
             header = QLabel(title)
-            header.setStyleSheet("font-size: 14px; font-weight: bold; color: #333333;")
+            header.setStyleSheet("font-size: 14px; font-weight: bold; color: #444444;")
             card_layout.addWidget(header)
 
             for label, value in items:
@@ -203,10 +203,10 @@ class AboutPage(QWidget):
                 row_layout.setContentsMargins(0, 2, 0, 2)
                 lbl = QLabel(f"{label}:")
                 lbl.setFixedWidth(72)
-                lbl.setStyleSheet("font-size: 12px; color: #888888;")
+                lbl.setStyleSheet("font-size: 12px; color: #666666;")
                 row_layout.addWidget(lbl)
                 val = QLabel(value)
-                val.setStyleSheet("font-size: 12px; color: #333333;")
+                val.setStyleSheet("font-size: 12px; color: #444444;")
                 val.setWordWrap(True)
                 row_layout.addWidget(val, 1)
                 card_layout.addWidget(row_widget)
@@ -232,27 +232,22 @@ class AboutPage(QWidget):
         card_layout.addLayout(header_row)
 
         versions = [
-            ("v5.2.0", "#4facfe", "查询双击详情 + 记录关联合并", [
-                "查询界面双击单条记录弹出详情弹窗",
-                "次数>1时自动创建关联记录组，独立显示",
-                "关联记录扣分值=所有关联记录总和",
-                "双击关联记录弹出汇总界面（组信息+原始记录明细）",
+            ("v5.7", "#7a9ec4", "最新版本", [
+                "扣分记录详情/关联记录汇总界面UI/UX全面优化",
+                "建立统一柔和色彩系统，降低渐变饱和度",
+                "增强文字对比度(WCAG)，优化信息层级",
+                "三界面色彩协调：静蓝/蔷薇/灰蓝统一风格",
             ]),
-            ("v5.1.0", "#f093fb", "备注管理全面优化", [
-                "搜索栏实时筛选 + 分类显示备注数量",
-                "备注项编辑/删除按钮 + 双击编辑 + 排序切换",
-                "内联批量添加，NoteSelector搜索过滤和分类折叠",
+            ("v5.6", "#958bb5", "布局左右并排", [
+                "关联记录汇总从上下排列改为左右并排双栏",
             ]),
-            ("v5.0.0", "#f5576c", "重大更新", [
-                "完善错误处理体系（5层防护）",
-                "全字体方案（5级回退栈）",
-                "修复录入验证界面 + 查询空状态统一 + 选择框居中对齐",
+            ("v5.5", "#8eabbf", "关联汇总优化", [
+                "Hero区+4色统计仪表+搜索+排序+视觉增强",
             ]),
-            ("v4.x", "#fa8231", "初始版本", [
-                "扣分记录（单个/批量）+ 记录查询（多条件）",
-                "班级排名（实时刷新）+ 统计分析（四项指标）",
-                "学生/违规类型/备注管理 + 数据导出导入",
-                "系统设置（验证开关/置顶/主题切换）",
+            ("v5.x", "#b89595", "功能完善", [
+                "查询双击详情/记录关联合并/关联删除保护",
+                "Excel导出日期后缀/备注管理全面优化",
+                "字体方案/错误处理/界面重构/主题适配",
             ]),
         ]
 
@@ -296,7 +291,7 @@ class AboutPage(QWidget):
 
             for feat in features:
                 feat_label = QLabel(f"  • {feat}")
-                feat_label.setStyleSheet("font-size: 12px; color: #666666;")
+                feat_label.setStyleSheet("font-size: 12px; color: #555555;")
                 feat_label.setWordWrap(True)
                 content_col.addWidget(feat_label)
 
@@ -322,7 +317,7 @@ class AboutPage(QWidget):
         ]
         for note in notes:
             note_label = QLabel(f"• {note}")
-            note_label.setStyleSheet("font-size: 12px; color: #888888;")
+            note_label.setStyleSheet("font-size: 12px; color: #666666;")
             note_label.setWordWrap(True)
             card_layout.addWidget(note_label)
 

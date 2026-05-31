@@ -29,7 +29,7 @@ class _MiniStatCard(QFrame):
 
         lbl = QLabel(label)
         lbl.setAlignment(Qt.AlignCenter)
-        lbl.setStyleSheet("font-size: 11px; color: #888888; background: transparent;")
+        lbl.setStyleSheet("font-size: 11px; color: #666666; background: transparent;")
         layout.addWidget(lbl)
 
     def set_value(self, v):
@@ -59,7 +59,7 @@ class RecordGroupSummaryDialog(QDialog):
 
         divider = QFrame()
         divider.setFrameShape(QFrame.VLine)
-        divider.setStyleSheet("background-color: #e8e8e8; max-width: 1px;")
+        divider.setStyleSheet("background-color: #dcdcdc; max-width: 1px;")
         divider.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Expanding)
         main_layout.addWidget(divider)
 
@@ -96,7 +96,7 @@ class RecordGroupSummaryDialog(QDialog):
         hero = QFrame()
         hero.setStyleSheet("""
             background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-                stop:0 #667eea, stop:1 #764ba2);
+                stop:0 #8a97b0, stop:1 #9da8be);
             border-radius: 12px;
         """)
         hero.setMinimumHeight(80)
@@ -150,10 +150,10 @@ class RecordGroupSummaryDialog(QDialog):
         grid.setSpacing(8)
 
         stats_def = [
-            ("关联记录", f"{count} 条", "#667eea"),
-            ("扣分合计", f"-{total}", "#e74856"),
-            ("单次最高", f"-{max_pts}", "#fa8231"),
-            ("单次最低", f"-{min_pts}", "#20b2aa"),
+            ("关联记录", f"{count} 条", "#7a9ec4"),
+            ("扣分合计", f"-{total}", "#c49090"),
+            ("单次最高", f"-{max_pts}", "#c49a6c"),
+            ("单次最低", f"-{min_pts}", "#7aad9a"),
         ]
 
         for i, (label, value, color) in enumerate(stats_def):
@@ -177,13 +177,13 @@ class RecordGroupSummaryDialog(QDialog):
             note_layout.addWidget(note_icon)
             note_lbl = QLabel(f"备注：{note_text}")
             note_lbl.setWordWrap(True)
-            note_lbl.setStyleSheet("font-size: 12px; color: #555555; background: transparent;")
+            note_lbl.setStyleSheet("font-size: 12px; color: #444444; background: transparent;")
             note_layout.addWidget(note_lbl, 1)
             parent_layout.addWidget(note_frame)
 
     def _build_date(self, parent_layout):
         date_line = QLabel(f"记录日期：{self._group.get('record_date', '')}")
-        date_line.setStyleSheet("font-size: 12px; color: #888888; padding: 2px 0;")
+        date_line.setStyleSheet("font-size: 12px; color: #666666; padding: 2px 0;")
         parent_layout.addWidget(date_line)
 
     def _build_toolbar(self, parent_layout):
@@ -200,13 +200,13 @@ class RecordGroupSummaryDialog(QDialog):
         self._search_input.setStyleSheet(
             "QLineEdit { border: 1px solid #d0d0d0; border-radius: 6px; "
             "padding: 6px 10px; font-size: 12px; }"
-            "QLineEdit:focus { border-color: #667eea; }"
+            "QLineEdit:focus { border-color: #8a97b0; }"
         )
         self._search_input.textChanged.connect(self._on_search_changed)
         toolbar.addWidget(self._search_input, 1)
 
         result_hint = QLabel(f"共 {len(self._all_members)} 条")
-        result_hint.setStyleSheet("font-size: 12px; color: #888888;")
+        result_hint.setStyleSheet("font-size: 12px; color: #666666;")
         toolbar.addWidget(result_hint)
         self._result_hint = result_hint
 
