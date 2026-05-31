@@ -9,6 +9,7 @@ from qfluentwidgets import (
 from app.config import Config
 from app.signals import SignalBus
 from app.database import Database
+from app.ui.pages.violation_type_page import ViolationTypePage
 
 
 class PlaceholderPage(QWidget):
@@ -53,7 +54,7 @@ class MainWindow(FluentWindow):
             "deduction": FluentIcon.EDIT,
             "query": FluentIcon.SEARCH,
             "ranking": FluentIcon.ALBUM,
-            "statistics": FluentIcon.BAR_CHART,
+            "statistics": FluentIcon.PIE_SINGLE,
             "student": FluentIcon.PEOPLE,
             "violation": FluentIcon.FLAG,
             "delete": FluentIcon.DELETE,
@@ -76,8 +77,11 @@ class MainWindow(FluentWindow):
         ]
 
         for key, text, pos in nav_items:
-            page = PlaceholderPage(text, self)
-            page.refresh_data = lambda: None
+            if key == "violation":
+                page = ViolationTypePage(self)
+            else:
+                page = PlaceholderPage(text, self)
+                page.refresh_data = lambda: None
             self._pages[key] = page
             self.addSubInterface(page, icons[key], text, pos)
 
