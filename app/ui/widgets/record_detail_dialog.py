@@ -61,8 +61,8 @@ class RecordDetailDialog(QDialog):
     def _build_hero(self, parent_layout):
         hero = QFrame()
         hero.setStyleSheet("""
-            background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-                stop:0 #c49090, stop:1 #c4a0a0);
+            background-color: #fafafa;
+            border: 1px solid #e8e8e8;
             border-radius: 12px;
         """)
         hero.setMinimumHeight(80)
@@ -73,7 +73,7 @@ class RecordDetailDialog(QDialog):
         icon_frame = QFrame()
         icon_frame.setFixedSize(44, 44)
         icon_frame.setStyleSheet(
-            "background-color: rgba(255,255,255,0.2); border-radius: 13px;"
+            "background-color: #f0f0f0; border-radius: 13px;"
         )
         icon_layout = QVBoxLayout(icon_frame)
         icon_layout.setAlignment(Qt.AlignCenter)
@@ -89,7 +89,7 @@ class RecordDetailDialog(QDialog):
 
         title = QLabel("扣分记录详情")
         title.setStyleSheet(
-            "font-size: 17px; font-weight: bold; color: white; background: transparent;"
+            "font-size: 17px; font-weight: bold; color: #333333; background: transparent;"
         )
         text_col.addWidget(title)
 
@@ -99,7 +99,7 @@ class RecordDetailDialog(QDialog):
             f"-{self._record.get('points', '')} 分"
         )
         sub.setStyleSheet(
-            "font-size: 12px; color: rgba(255,255,255,0.9); background: transparent;"
+            "font-size: 12px; color: #666666; background: transparent;"
         )
         text_col.addWidget(sub)
 
@@ -107,14 +107,14 @@ class RecordDetailDialog(QDialog):
 
         pts_badge = QFrame()
         pts_badge.setStyleSheet(
-            "background-color: rgba(255,255,255,0.25); border-radius: 10px;"
+            "background-color: #f0f0f0; border-radius: 10px;"
         )
         badge_layout = QVBoxLayout(pts_badge)
         badge_layout.setContentsMargins(12, 4, 12, 4)
         badge_layout.setAlignment(Qt.AlignCenter)
         pts_text = QLabel(f"-{self._record.get('points', '')} 分")
         pts_text.setStyleSheet(
-            "font-size: 20px; font-weight: bold; color: white; background: transparent;"
+            "font-size: 20px; font-weight: bold; color: #444444; background: transparent;"
         )
         pts_text.setAlignment(Qt.AlignCenter)
         badge_layout.addWidget(pts_text)
@@ -150,7 +150,7 @@ class RecordDetailDialog(QDialog):
 
             group_card = QFrame()
             group_card.setStyleSheet(
-                "background-color: #f2f5f9; border: 1px solid #c8d6e5; border-radius: 8px;"
+                "background-color: #fafafa; border: 1px solid #e0e0e0; border-radius: 8px;"
             )
             group_layout = QHBoxLayout(group_card)
             group_layout.setContentsMargins(12, 8, 12, 8)
@@ -166,7 +166,7 @@ class RecordDetailDialog(QDialog):
                 f"合计 -{total_pts} 分"
             )
             group_text.setWordWrap(True)
-            group_text.setStyleSheet("font-size: 12px; color: #5a7da8; background: transparent;")
+            group_text.setStyleSheet("font-size: 12px; color: #666666; background: transparent;")
             group_layout.addWidget(group_text, 1)
 
             parent_layout.addWidget(group_card)

@@ -11,8 +11,11 @@ from app.models import RecordGroupDAO
 class _MiniStatCard(QFrame):
     def __init__(self, label, value, color, parent=None):
         super().__init__(parent)
+        bg = f"{color}10" if color else "#f0f0f0"
+        bd = f"{color}30" if color else "#e0e0e0"
+        val_color = color if color else "#333333"
         self.setStyleSheet(
-            f"background-color: {color}10; border: 1px solid {color}30; "
+            f"background-color: {bg}; border: 1px solid {bd}; "
             "border-radius: 8px;"
         )
         layout = QVBoxLayout(self)
@@ -23,7 +26,7 @@ class _MiniStatCard(QFrame):
         self._val = QLabel(str(value))
         self._val.setAlignment(Qt.AlignCenter)
         self._val.setStyleSheet(
-            f"font-size: 18px; font-weight: bold; color: {color}; background: transparent;"
+            f"font-size: 18px; font-weight: bold; color: {val_color}; background: transparent;"
         )
         layout.addWidget(self._val)
 
@@ -95,8 +98,8 @@ class RecordGroupSummaryDialog(QDialog):
     def _build_hero(self, parent_layout):
         hero = QFrame()
         hero.setStyleSheet("""
-            background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-                stop:0 #8a97b0, stop:1 #9da8be);
+            background-color: #fafafa;
+            border: 1px solid #e8e8e8;
             border-radius: 12px;
         """)
         hero.setMinimumHeight(80)
@@ -107,7 +110,7 @@ class RecordGroupSummaryDialog(QDialog):
         icon_frame = QFrame()
         icon_frame.setFixedSize(44, 44)
         icon_frame.setStyleSheet(
-            "background-color: rgba(255,255,255,0.2); border-radius: 13px;"
+            "background-color: #f0f0f0; border-radius: 13px;"
         )
         icon_layout = QVBoxLayout(icon_frame)
         icon_layout.setAlignment(Qt.AlignCenter)
@@ -123,7 +126,7 @@ class RecordGroupSummaryDialog(QDialog):
 
         hero_title = QLabel("关联记录汇总")
         hero_title.setStyleSheet(
-            "font-size: 15px; font-weight: bold; color: white; background: transparent;"
+            "font-size: 15px; font-weight: bold; color: #333333; background: transparent;"
         )
         text_col.addWidget(hero_title)
 
@@ -133,7 +136,7 @@ class RecordGroupSummaryDialog(QDialog):
             f"合计 -{self._group.get('total_points', 0)} 分"
         )
         hero_sub.setStyleSheet(
-            "font-size: 11px; color: rgba(255,255,255,0.85); background: transparent;"
+            "font-size: 11px; color: #666666; background: transparent;"
         )
         text_col.addWidget(hero_sub)
         hero_layout.addLayout(text_col, 1)
