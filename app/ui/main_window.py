@@ -113,6 +113,7 @@ class MainWindow(FluentWindow):
     def _setup_theme_button(self):
         self._theme_btn = PushButton(FluentIcon.CONSTRACT, "")
         self._theme_btn.setFixedSize(40, 40)
+        self._theme_btn.isSelectable = lambda: False
         self._theme_btn.clicked.connect(self._toggle_theme)
         self.navigationInterface.addWidget(
             "themeToggle",
