@@ -1,7 +1,7 @@
 from PyQt5.QtCore import Qt, QTimer, QDate
 from PyQt5.QtWidgets import (
     QVBoxLayout, QHBoxLayout, QLabel, QHeaderView, QWidget,
-    QTableWidgetItem, QFileDialog
+    QTableWidgetItem, QFileDialog, QAbstractItemView
 )
 from datetime import date
 from qfluentwidgets import (
