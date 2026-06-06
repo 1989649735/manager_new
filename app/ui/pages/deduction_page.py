@@ -1,10 +1,10 @@
 from PyQt5.QtCore import Qt, QDate
 from PyQt5.QtWidgets import (
     QVBoxLayout, QHBoxLayout, QLabel, QHeaderView, QWidget,
-    QTableWidgetItem, QAbstractItemView
+    QTableWidgetItem, QAbstractItemView, QSpinBox
 )
 from qfluentwidgets import (
-    TableWidget, PushButton, PrimaryPushButton, ComboBox, SpinBox, TextEdit,
+    TableWidget, PushButton, PrimaryPushButton, ComboBox, TextEdit,
     CalendarPicker, MessageBox, InfoBar, InfoBarPosition, CardWidget
 )
 
@@ -53,7 +53,7 @@ class DeductionPage(QWidget):
         row1.addWidget(self._violation_combo)
 
         row1.addWidget(QLabel("次数:"))
-        self._count_spin = SpinBox()
+        self._count_spin = QSpinBox()
         self._count_spin.setRange(1, 100)
         self._count_spin.setValue(1)
         self._count_spin.setFixedWidth(70)

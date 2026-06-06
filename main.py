@@ -79,7 +79,7 @@ def _setup_global_font(app):
         font-family: "{family}", "Microsoft YaHei", "Segoe UI", "PingFang SC", sans-serif;
     }}
     QLabel {{
-        font-size: 14px;
+        font-size: 13px;
     }}
     QTableWidget, TableWidget {{
         font-size: 13px;
@@ -102,6 +102,7 @@ def _setup_global_font(app):
     }}
     QSpinBox {{
         font-size: 13px;
+        padding: 2px 4px;
     }}
     QTableWidget QTableCornerButton::section {{
         font-weight: bold;
