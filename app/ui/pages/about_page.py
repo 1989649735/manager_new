@@ -8,7 +8,7 @@ from app.models import StudentDAO, ViolationTypeDAO, RecordDAO
 
 
 class _StatCard(CardWidget):
-    def __init__(self, icon, label, value, color, parent=None):
+    def __init__(self, icon, label, value, parent=None):
         super().__init__(parent)
         self._value_label = value
         layout = QHBoxLayout(self)
@@ -35,7 +35,7 @@ class _StatCard(CardWidget):
         lbl_name.setStyleSheet("font-size: 12px; color: #666666;")
         text_layout.addWidget(lbl_name)
         self._val = QLabel(str(value))
-        self._val.setStyleSheet("font-size: 22px; font-weight: bold; color: #333333;")
+        self._val.setStyleSheet("font-size: 22px; font-weight: bold; color: #222222;")
         text_layout.addWidget(self._val)
         layout.addLayout(text_layout, 1)
 
@@ -87,24 +87,15 @@ class AboutPage(QWidget):
         outer.addWidget(scroll)
 
     def _build_hero(self, parent_layout):
-        hero = QFrame()
-        hero.setObjectName("heroCard")
-        hero.setStyleSheet("""
-            #heroCard {
-                background-color: #f8f9fa;
-                border: 1px solid #e8e8e8;
-                border-radius: 12px;
-            }
-        """)
-        hero.setMinimumHeight(140)
-        hero_layout = QHBoxLayout(hero)
-        hero_layout.setContentsMargins(28, 20, 28, 20)
-        hero_layout.setSpacing(20)
+        card = CardWidget(self)
+        card_layout = QHBoxLayout(card)
+        card_layout.setContentsMargins(28, 20, 28, 20)
+        card_layout.setSpacing(20)
 
         logo_frame = QFrame()
         logo_frame.setFixedSize(72, 72)
         logo_frame.setStyleSheet(
-            "background-color: #e8edf2; border-radius: 20px;"
+            "background-color: #f0f0f0; border-radius: 20px;"
         )
         logo_layout = QVBoxLayout(logo_frame)
         logo_layout.setAlignment(Qt.AlignCenter)
@@ -113,14 +104,14 @@ class AboutPage(QWidget):
         logo_emoji.setStyleSheet("font-size: 32px; background: transparent;")
         logo_emoji.setAlignment(Qt.AlignCenter)
         logo_layout.addWidget(logo_emoji)
-        hero_layout.addWidget(logo_frame)
+        card_layout.addWidget(logo_frame)
 
         text_col = QVBoxLayout()
         text_col.setSpacing(4)
 
         app_name = QLabel("班级违规扣分管理系统")
         app_name.setStyleSheet(
-            "font-size: 22px; font-weight: bold; color: #333333; background: transparent;"
+            "font-size: 22px; font-weight: bold; color: #222222; background: transparent;"
         )
         text_col.addWidget(app_name)
 
@@ -132,7 +123,7 @@ class AboutPage(QWidget):
 
         version_badge = QFrame()
         version_badge.setStyleSheet(
-            "background-color: #e8edf2; border-radius: 10px; padding: 3px 12px;"
+            "background-color: #e8e8e8; border-radius: 10px; padding: 3px 12px;"
         )
         badge_layout = QHBoxLayout(version_badge)
         badge_layout.setContentsMargins(0, 0, 0, 0)
@@ -145,22 +136,22 @@ class AboutPage(QWidget):
         text_col.addWidget(version_badge)
         text_col.setAlignment(Qt.AlignVCenter)
 
-        hero_layout.addLayout(text_col, 1)
-        parent_layout.addWidget(hero)
+        card_layout.addLayout(text_col, 1)
+        parent_layout.addWidget(card)
 
     def _build_stats(self, parent_layout):
         grid = QGridLayout()
         grid.setSpacing(12)
 
         stats_def = [
-            ("👥", "学生总数", 0, None),
-            ("🚩", "违规类型", 0, None),
-            ("📝", "扣分记录", 0, None),
-            ("⚠️", "累计扣分", 0, None),
+            ("👥", "学生总数", 0),
+            ("🚩", "违规类型", 0),
+            ("📝", "扣分记录", 0),
+            ("⚠️", "累计扣分", 0),
         ]
 
-        for i, (icon, label, val, color) in enumerate(stats_def):
-            card = _StatCard(icon, label, val, color)
+        for i, (icon, label, val) in enumerate(stats_def):
+            card = _StatCard(icon, label, val)
             row, col = divmod(i, 2)
             grid.addWidget(card, row, col)
             key_map = ["students", "violations", "total_count", "total_points"]
@@ -177,7 +168,7 @@ class AboutPage(QWidget):
                 ("系统名称", "单个班级违规扣分管理系统"),
                 ("版本号", "v5.10.0"),
                 ("适用范围", "班级内部使用"),
-                ("最后更新", "2026-05-31"),
+                ("最后更新", "2026-06-06"),
             ]),
             ("开发技术", [
                 ("开发语言", "Python 3.13"),
@@ -232,26 +223,26 @@ class AboutPage(QWidget):
         card_layout.addLayout(header_row)
 
         versions = [
-            ("v5.7", "#888888", "最新版本", [
-                "扣分记录详情/关联记录汇总界面UI/UX全面优化",
-                "建立统一柔和色彩系统，降低渐变饱和度",
-                "增强文字对比度(WCAG)，优化信息层级",
-                "三界面色彩协调：静蓝/蔷薇/灰蓝统一风格",
+            ("v5.10", "最新版本", [
+                "批量录入界面全面修复与风格统一",
+                "全界面 PyQt5Fluent 标准化重构",
+                "note_selector Fluent QSS 组件标准化",
+                "所有彩色渐变/统计仪表 → 素净设计",
             ]),
-            ("v5.6", "#888888", "布局左右并排", [
+            ("v5.6", "布局优化", [
                 "关联记录汇总从上下排列改为左右并排双栏",
             ]),
-            ("v5.5", "#888888", "关联汇总优化", [
-                "Hero区+4色统计仪表+搜索+排序+视觉增强",
+            ("v5.5", "功能增强", [
+                "关联汇总 Hero + 统计仪表 + 搜索 + 排序",
             ]),
-            ("v5.x", "#888888", "功能完善", [
-                "查询双击详情/记录关联合并/关联删除保护",
-                "Excel导出日期后缀/备注管理全面优化",
-                "字体方案/错误处理/界面重构/主题适配",
+            ("v5.x", "系统完善", [
+                "查询双击详情 / 记录关联合并 / 关联删除保护",
+                "Excel 导出日期后缀 / 备注管理全面优化",
+                "字体方案 / 错误处理 / 界面重构 / 主题适配",
             ]),
         ]
 
-        for ver, color, title, features in versions:
+        for ver, title, features in versions:
             version_widget = QWidget()
             ver_layout = QHBoxLayout(version_widget)
             ver_layout.setContentsMargins(0, 0, 0, 0)
@@ -263,13 +254,13 @@ class AboutPage(QWidget):
             dot = QFrame()
             dot.setFixedSize(10, 10)
             dot.setStyleSheet(
-                f"background-color: {color}; border-radius: 5px;"
+                "background-color: #b0b0b0; border-radius: 5px;"
             )
             timeline_col.addWidget(dot)
 
             line = QFrame()
             line.setFixedWidth(2)
-            line.setStyleSheet(f"background-color: {color}30;")
+            line.setStyleSheet("background-color: #e0e0e0;")
             line.setSizePolicy(line.sizePolicy().horizontalPolicy(),
                                line.sizePolicy().Expanding)
             timeline_col.addWidget(line)
@@ -280,12 +271,12 @@ class AboutPage(QWidget):
 
             ver_badge = QFrame()
             ver_badge.setStyleSheet(
-                f"background-color: {color}18; border-radius: 4px; padding: 2px 8px;"
+                "background-color: #f5f5f5; border-radius: 4px; padding: 2px 8px;"
             )
             badge_layout = QHBoxLayout(ver_badge)
             badge_layout.setContentsMargins(0, 0, 0, 0)
             badge_text = QLabel(f"{ver}  {title}")
-            badge_text.setStyleSheet(f"font-size: 12px; font-weight: bold; color: {color}; background: transparent;")
+            badge_text.setStyleSheet("font-size: 12px; font-weight: bold; color: #555555; background: transparent;")
             badge_layout.addWidget(badge_text)
             content_col.addWidget(ver_badge)
 

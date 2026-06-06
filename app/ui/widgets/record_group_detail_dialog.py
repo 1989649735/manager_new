@@ -9,13 +9,10 @@ from app.models import RecordGroupDAO
 
 
 class _MiniStatCard(QFrame):
-    def __init__(self, label, value, color, parent=None):
+    def __init__(self, label, value, parent=None):
         super().__init__(parent)
-        bg = f"{color}10" if color else "#f0f0f0"
-        bd = f"{color}30" if color else "#e0e0e0"
-        val_color = color if color else "#333333"
         self.setStyleSheet(
-            f"background-color: {bg}; border: 1px solid {bd}; "
+            "background-color: #f8f9fa; border: 1px solid #e8e8e8; "
             "border-radius: 8px;"
         )
         layout = QVBoxLayout(self)
@@ -26,7 +23,7 @@ class _MiniStatCard(QFrame):
         self._val = QLabel(str(value))
         self._val.setAlignment(Qt.AlignCenter)
         self._val.setStyleSheet(
-            f"font-size: 18px; font-weight: bold; color: {val_color}; background: transparent;"
+            "font-size: 18px; font-weight: bold; color: #222222; background: transparent;"
         )
         layout.addWidget(self._val)
 
@@ -96,37 +93,28 @@ class RecordGroupSummaryDialog(QDialog):
         parent_layout.addWidget(right, 1)
 
     def _build_hero(self, parent_layout):
-        hero = QFrame()
-        hero.setStyleSheet("""
-            background-color: #fafafa;
-            border: 1px solid #e8e8e8;
-            border-radius: 12px;
-        """)
-        hero.setMinimumHeight(80)
-        hero_layout = QHBoxLayout(hero)
-        hero_layout.setContentsMargins(16, 12, 16, 12)
-        hero_layout.setSpacing(14)
-
-        icon_frame = QFrame()
-        icon_frame.setFixedSize(44, 44)
-        icon_frame.setStyleSheet(
-            "background-color: #f0f0f0; border-radius: 13px;"
+        card = QFrame()
+        card.setStyleSheet(
+            "background-color: #fafafa; border: 1px solid #e8e8e8; border-radius: 10px;"
         )
-        icon_layout = QVBoxLayout(icon_frame)
-        icon_layout.setAlignment(Qt.AlignCenter)
-        icon_layout.setContentsMargins(0, 0, 0, 0)
-        icon_lbl = QLabel("🔗")
-        icon_lbl.setStyleSheet("font-size: 20px; background: transparent;")
-        icon_lbl.setAlignment(Qt.AlignCenter)
-        icon_layout.addWidget(icon_lbl)
-        hero_layout.addWidget(icon_frame)
+        card_layout = QHBoxLayout(card)
+        card_layout.setContentsMargins(16, 12, 16, 12)
+        card_layout.setSpacing(14)
+
+        icon_label = QLabel("🔗")
+        icon_label.setFixedSize(44, 44)
+        icon_label.setAlignment(Qt.AlignCenter)
+        icon_label.setStyleSheet(
+            "font-size: 20px; background-color: #f0f0f0; border-radius: 13px;"
+        )
+        card_layout.addWidget(icon_label)
 
         text_col = QVBoxLayout()
         text_col.setSpacing(2)
 
         hero_title = QLabel("关联记录汇总")
         hero_title.setStyleSheet(
-            "font-size: 15px; font-weight: bold; color: #333333; background: transparent;"
+            "font-size: 15px; font-weight: bold; color: #222222; background: transparent;"
         )
         text_col.addWidget(hero_title)
 
@@ -139,8 +127,8 @@ class RecordGroupSummaryDialog(QDialog):
             "font-size: 11px; color: #666666; background: transparent;"
         )
         text_col.addWidget(hero_sub)
-        hero_layout.addLayout(text_col, 1)
-        parent_layout.addWidget(hero)
+        card_layout.addLayout(text_col, 1)
+        parent_layout.addWidget(card)
 
     def _build_stats(self, parent_layout):
         members = self._all_members
@@ -153,14 +141,14 @@ class RecordGroupSummaryDialog(QDialog):
         grid.setSpacing(8)
 
         stats_def = [
-            ("关联记录", f"{count} 条", "#7a9ec4"),
-            ("扣分合计", f"-{total}", "#c49090"),
-            ("单次最高", f"-{max_pts}", "#c49a6c"),
-            ("单次最低", f"-{min_pts}", "#7aad9a"),
+            ("关联记录", f"{count} 条"),
+            ("扣分合计", f"-{total}"),
+            ("单次最高", f"-{max_pts}"),
+            ("单次最低", f"-{min_pts}"),
         ]
 
-        for i, (label, value, color) in enumerate(stats_def):
-            card = _MiniStatCard(label, value, color)
+        for i, (label, value) in enumerate(stats_def):
+            card = _MiniStatCard(label, value)
             row, col = divmod(i, 2)
             grid.addWidget(card, row, col)
 
@@ -203,7 +191,7 @@ class RecordGroupSummaryDialog(QDialog):
         self._search_input.setStyleSheet(
             "QLineEdit { border: 1px solid #d0d0d0; border-radius: 6px; "
             "padding: 6px 10px; font-size: 12px; }"
-            "QLineEdit:focus { border-color: #8a97b0; }"
+            "QLineEdit:focus { border-color: #b0b0b0; }"
         )
         self._search_input.textChanged.connect(self._on_search_changed)
         toolbar.addWidget(self._search_input, 1)
