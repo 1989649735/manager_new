@@ -5,7 +5,10 @@ __pycache__/
 dist/
 build/
 *.spec
-data/*.db
+data/
+.trae/
+docs/
+*.md
 *.zip
 .env
 .venv/

@@ -127,7 +127,7 @@ class AboutPage(QWidget):
         )
         badge_layout = QHBoxLayout(version_badge)
         badge_layout.setContentsMargins(0, 0, 0, 0)
-        badge_text = QLabel("v5.10.0")
+        badge_text = QLabel("v6.0.0")
         badge_text.setStyleSheet(
             "font-size: 12px; font-weight: bold; color: #555555; background: transparent;"
         )
@@ -166,7 +166,7 @@ class AboutPage(QWidget):
         info_cards = [
             ("系统信息", [
                 ("系统名称", "单个班级违规扣分管理系统"),
-                ("版本号", "v5.10.0"),
+                ("版本号", "v6.0.0"),
                 ("适用范围", "班级内部使用"),
                 ("最后更新", "2026-06-06"),
             ]),
@@ -223,22 +223,19 @@ class AboutPage(QWidget):
         card_layout.addLayout(header_row)
 
         versions = [
-            ("v5.10", "最新版本", [
-                "批量录入界面全面修复与风格统一",
-                "全界面 PyQt5Fluent 标准化重构",
-                "note_selector Fluent QSS 组件标准化",
-                "所有彩色渐变/统计仪表 → 素净设计",
+            ("v6.0", "最新版本", [
+                "素净设计：去除所有彩色渐变/统计仪表，统一灰阶",
+                "全界面禁用双击编辑 (NoEditTriggers)",
+                "修复导航面板主题按钮 isSelectable/setSelected 异常",
+                "QLabel 字号 14→13px 消除标签控件间距",
+                "SpinBox 回退原生 QSpinBox 解决数值消失",
+                "动画优化：页面切换 80ms，导航展开动画关闭",
             ]),
-            ("v5.6", "布局优化", [
-                "关联记录汇总从上下排列改为左右并排双栏",
-            ]),
-            ("v5.5", "功能增强", [
-                "关联汇总 Hero + 统计仪表 + 搜索 + 排序",
-            ]),
-            ("v5.x", "系统完善", [
-                "查询双击详情 / 记录关联合并 / 关联删除保护",
+            ("v5.x", "功能完善", [
+                "批量录入界面修复与 PyQt5Fluent 标准化重构",
+                "关联记录汇总上下→左右并排 + Hero/搜索/排序",
+                "查询双击详情 / 关联合并 / 关联删除保护",
                 "Excel 导出日期后缀 / 备注管理全面优化",
-                "字体方案 / 错误处理 / 界面重构 / 主题适配",
             ]),
         ]
 
