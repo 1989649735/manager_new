@@ -9,3 +9,284 @@
 2026-05-31 09:48:49,676 [INFO] root: Application started successfully
 2026-05-31 09:56:23,230 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
 2026-05-31 09:56:25,099 [INFO] root: Application started successfully
+2026-05-31 09:58:02,395 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-05-31 09:58:04,077 [INFO] root: Application started successfully
+2026-05-31 10:06:57,723 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-05-31 10:06:58,435 [CRITICAL] root: Failed to initialize application: 'SpinBox' object has no attribute 'setClearButtonEnabled'
+Traceback (most recent call last):
+  File "g:\ppt\main.py", line 137, in main
+    window = MainWindow()
+  File "g:\ppt\app\ui\main_window.py", line 48, in __init__
+    self._setup_navigation()
+    ~~~~~~~~~~~~~~~~~~~~~~^^
+  File "g:\ppt\app\ui\main_window.py", line 90, in _setup_navigation
+    page = DeductionPage(self)
+  File "g:\ppt\app\ui\pages\deduction_page.py", line 23, in __init__
+    self._setup_ui()
+    ~~~~~~~~~~~~~~^^
+  File "g:\ppt\app\ui\pages\deduction_page.py", line 60, in _setup_ui
+    self._points_spin.setClearButtonEnabled(False)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'SpinBox' object has no attribute 'setClearButtonEnabled'
+2026-05-31 10:07:32,827 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-05-31 10:07:34,823 [INFO] root: Application started successfully
+2026-05-31 10:10:19,876 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-05-31 10:10:21,391 [INFO] root: Application started successfully
+2026-05-31 10:10:58,217 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-05-31 10:10:59,692 [INFO] root: Application started successfully
+2026-05-31 10:22:29,066 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-05-31 10:22:31,143 [INFO] root: Application started successfully
+2026-05-31 10:27:34,654 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-05-31 10:27:36,471 [INFO] root: Application started successfully
+2026-05-31 10:33:07,364 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-05-31 10:33:09,434 [INFO] root: Application started successfully
+2026-05-31 10:41:05,796 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-05-31 10:41:08,034 [INFO] root: Application started successfully
+2026-05-31 10:42:09,021 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-05-31 10:42:11,452 [INFO] root: Application started successfully
+2026-05-31 10:47:06,751 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-05-31 10:47:09,147 [INFO] root: Application started successfully
+2026-05-31 10:48:58,196 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-05-31 10:49:00,045 [INFO] root: Application started successfully
+2026-05-31 11:01:11,248 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-05-31 11:01:14,064 [INFO] root: Application started successfully
+2026-05-31 11:06:14,699 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-05-31 11:06:16,380 [INFO] root: Application started successfully
+2026-05-31 11:17:47,047 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-05-31 11:17:47,124 [CRITICAL] root: Failed to initialize application: no such column: group_id
+Traceback (most recent call last):
+  File "G:\ppt\main.py", line 135, in main
+    db.init_tables()
+    ~~~~~~~~~~~~~~^^
+  File "G:\ppt\app\database.py", line 33, in init_tables
+    conn.executescript("""
+    ~~~~~~~~~~~~~~~~~~^^^^
+        CREATE TABLE IF NOT EXISTS students (
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<60 lines>...
+        CREATE INDEX IF NOT EXISTS idx_note_categories_violation ON note_categories(violation_type_id);
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    """)
+    ^^^^
+sqlite3.OperationalError: no such column: group_id
+2026-05-31 11:18:15,321 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-05-31 11:18:17,587 [INFO] root: Application started successfully
+2026-05-31 11:25:23,795 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-05-31 11:25:26,073 [INFO] root: Application started successfully
+2026-05-31 11:29:18,167 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-05-31 11:29:19,818 [INFO] root: Application started successfully
+2026-05-31 11:43:40,337 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-05-31 11:43:42,240 [INFO] root: Application started successfully
+2026-05-31 11:44:41,331 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-05-31 11:44:48,771 [INFO] root: Application started successfully
+2026-05-31 11:48:29,389 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-05-31 11:48:31,175 [INFO] root: Application started successfully
+2026-05-31 11:51:39,761 [CRITICAL] root: Unhandled exception:
+Traceback (most recent call last):
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python313\Lib\site-packages\qfluentwidgets\components\navigation\navigation_panel.py", line 657, in _onWidgetClicked
+    if not widget.isSelectable:
+           ^^^^^^^^^^^^^^^^^^^
+AttributeError: 'PushButton' object has no attribute 'isSelectable'. Did you mean: 'isCheckable'?
+
+2026-05-31 11:51:44,784 [CRITICAL] root: Unhandled exception:
+Traceback (most recent call last):
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python313\Lib\site-packages\qfluentwidgets\components\navigation\navigation_panel.py", line 657, in _onWidgetClicked
+    if not widget.isSelectable:
+           ^^^^^^^^^^^^^^^^^^^
+AttributeError: 'PushButton' object has no attribute 'isSelectable'. Did you mean: 'isCheckable'?
+
+2026-05-31 11:53:04,043 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-05-31 11:53:05,814 [INFO] root: Application started successfully
+2026-05-31 11:53:54,010 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-05-31 11:53:56,768 [INFO] root: Application started successfully
+2026-05-31 11:55:46,679 [CRITICAL] root: Unhandled exception:
+Traceback (most recent call last):
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python313\Lib\site-packages\qfluentwidgets\components\navigation\navigation_panel.py", line 657, in _onWidgetClicked
+    if not widget.isSelectable:
+           ^^^^^^^^^^^^^^^^^^^
+AttributeError: 'PushButton' object has no attribute 'isSelectable'. Did you mean: 'isCheckable'?
+
+2026-05-31 11:55:50,315 [CRITICAL] root: Unhandled exception:
+Traceback (most recent call last):
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python313\Lib\site-packages\qfluentwidgets\components\navigation\navigation_panel.py", line 657, in _onWidgetClicked
+    if not widget.isSelectable:
+           ^^^^^^^^^^^^^^^^^^^
+AttributeError: 'PushButton' object has no attribute 'isSelectable'. Did you mean: 'isCheckable'?
+
+2026-05-31 11:56:30,577 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-05-31 11:56:32,462 [INFO] root: Application started successfully
+2026-05-31 11:57:41,762 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-05-31 11:57:43,629 [INFO] root: Application started successfully
+2026-05-31 12:01:49,058 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-05-31 12:01:51,645 [INFO] root: Application started successfully
+2026-05-31 12:02:29,696 [CRITICAL] root: Unhandled exception:
+Traceback (most recent call last):
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python313\Lib\site-packages\qfluentwidgets\components\navigation\navigation_panel.py", line 657, in _onWidgetClicked
+    if not widget.isSelectable:
+           ^^^^^^^^^^^^^^^^^^^
+AttributeError: 'PushButton' object has no attribute 'isSelectable'. Did you mean: 'isCheckable'?
+
+2026-05-31 12:02:33,471 [CRITICAL] root: Unhandled exception:
+Traceback (most recent call last):
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python313\Lib\site-packages\qfluentwidgets\components\navigation\navigation_panel.py", line 657, in _onWidgetClicked
+    if not widget.isSelectable:
+           ^^^^^^^^^^^^^^^^^^^
+AttributeError: 'PushButton' object has no attribute 'isSelectable'. Did you mean: 'isCheckable'?
+
+2026-05-31 12:09:49,082 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-05-31 12:09:50,853 [INFO] root: Application started successfully
+2026-06-06 08:01:32,503 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-06-06 08:01:37,539 [INFO] root: Application started successfully
+2026-06-06 08:13:52,942 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-06-06 08:13:55,143 [INFO] root: Application started successfully
+2026-06-06 08:17:42,161 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-06-06 08:17:44,065 [INFO] root: Application started successfully
+2026-06-06 08:28:07,586 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-06-06 08:28:10,673 [INFO] root: Application started successfully
+2026-06-06 08:41:10,948 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-06-06 08:41:13,179 [INFO] root: Application started successfully
+2026-06-06 08:54:53,029 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-06-06 08:54:55,150 [INFO] root: Application started successfully
+2026-06-06 08:57:12,656 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-06-06 08:57:14,653 [INFO] root: Application started successfully
+2026-06-06 08:59:37,703 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-06-06 08:59:39,371 [INFO] root: Application started successfully
+2026-06-06 09:03:48,802 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-06-06 09:03:49,482 [CRITICAL] root: Failed to initialize application: name 'QGridLayout' is not defined
+Traceback (most recent call last):
+  File "G:\ppt\main.py", line 144, in main
+    window = MainWindow()
+  File "G:\ppt\app\ui\main_window.py", line 48, in __init__
+    self._setup_navigation()
+    ~~~~~~~~~~~~~~~~~~~~~~^^
+  File "G:\ppt\app\ui\main_window.py", line 90, in _setup_navigation
+    page = DeductionPage(self)
+  File "G:\ppt\app\ui\pages\deduction_page.py", line 23, in __init__
+    self._setup_ui()
+    ~~~~~~~~~~~~~~^^
+  File "G:\ppt\app\ui\pages\deduction_page.py", line 45, in _setup_ui
+    grid = QGridLayout()
+           ^^^^^^^^^^^
+NameError: name 'QGridLayout' is not defined. Did you mean: 'QVBoxLayout'?
+2026-06-06 09:05:15,905 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-06-06 09:05:17,562 [INFO] root: Application started successfully
+2026-06-06 09:06:04,113 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-06-06 09:06:06,543 [INFO] root: Application started successfully
+2026-06-06 09:11:23,897 [CRITICAL] root: Unhandled exception:
+Traceback (most recent call last):
+  File "G:\ppt\main.py", line 144, in main
+    window = MainWindow()
+  File "G:\ppt\app\ui\main_window.py", line 48, in __init__
+    self._setup_navigation()
+    ~~~~~~~~~~~~~~~~~~~~~~^^
+  File "G:\ppt\app\ui\main_window.py", line 90, in _setup_navigation
+    page = DeductionPage(self)
+  File "G:\ppt\app\ui\pages\deduction_page.py", line 23, in __init__
+    self._setup_ui()
+    ~~~~~~~~~~~~~~^^
+  File "G:\ppt\app\ui\pages\deduction_page.py", line 45, in _setup_ui
+    self._student_combo = ComboBox()
+           ^^^^^^^^^^^
+NameError: name 'QGridLayout' is not defined. Did you mean: 'QVBoxLayout'?
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python313\Lib\site-packages\qfluentwidgets\components\widgets\frameless_window.py", line 24, in nativeEvent
+    def nativeEvent(self, eventType, message):
+    
+KeyboardInterrupt
+
+2026-06-06 09:15:49,342 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-06-06 09:15:50,126 [CRITICAL] root: Failed to initialize application: name 'QAbstractItemView' is not defined
+Traceback (most recent call last):
+  File "G:\ppt\main.py", line 144, in main
+    window = MainWindow()
+  File "G:\ppt\app\ui\main_window.py", line 48, in __init__
+    self._setup_navigation()
+    ~~~~~~~~~~~~~~~~~~~~~~^^
+  File "G:\ppt\app\ui\main_window.py", line 92, in _setup_navigation
+    page = QueryPage(self)
+  File "G:\ppt\app\ui\pages\query_page.py", line 26, in __init__
+    self._setup_ui()
+    ~~~~~~~~~~~~~~^^
+  File "G:\ppt\app\ui\pages\query_page.py", line 98, in _setup_ui
+    self._table.setEditTriggers(QAbstractItemView.NoEditTriggers)
+                                ^^^^^^^^^^^^^^^^^
+NameError: name 'QAbstractItemView' is not defined
+2026-06-06 09:17:20,486 [CRITICAL] root: Unhandled exception:
+Traceback (most recent call last):
+  File "G:\ppt\main.py", line 144, in main
+    window = MainWindow()
+  File "G:\ppt\app\ui\main_window.py", line 48, in __init__
+    self._setup_navigation()
+    ~~~~~~~~~~~~~~~~~~~~~~^^
+  File "G:\ppt\app\ui\main_window.py", line 92, in _setup_navigation
+    page = QueryPage(self)
+  File "G:\ppt\app\ui\pages\query_page.py", line 26, in __init__
+    self._setup_ui()
+    ~~~~~~~~~~~~~~^^
+  File "G:\ppt\app\ui\pages\query_page.py", line 98, in _setup_ui
+    self._table.setEditTriggers(QAbstractItemView.NoEditTriggers)
+                                ^^^^^^^^^^^^^^^^^
+NameError: name 'QAbstractItemView' is not defined
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python313\Lib\site-packages\qfluentwidgets\components\widgets\frameless_window.py", line 24, in nativeEvent
+    def nativeEvent(self, eventType, message):
+    
+KeyboardInterrupt
+
+2026-06-06 09:17:28,576 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-06-06 09:17:29,832 [CRITICAL] root: Failed to initialize application: name 'QAbstractItemView' is not defined
+Traceback (most recent call last):
+  File "g:\ppt\main.py", line 144, in main
+    window = MainWindow()
+  File "g:\ppt\app\ui\main_window.py", line 48, in __init__
+    self._setup_navigation()
+    ~~~~~~~~~~~~~~~~~~~~~~^^
+  File "g:\ppt\app\ui\main_window.py", line 94, in _setup_navigation
+    page = RankingPage(self)
+  File "g:\ppt\app\ui\pages\ranking_page.py", line 24, in __init__
+    self._setup_ui()
+    ~~~~~~~~~~~~~~^^
+  File "g:\ppt\app\ui\pages\ranking_page.py", line 64, in _setup_ui
+    self._table.setEditTriggers(QAbstractItemView.NoEditTriggers)
+                                ^^^^^^^^^^^^^^^^^
+NameError: name 'QAbstractItemView' is not defined
+2026-06-06 09:20:01,493 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-06-06 09:20:04,065 [INFO] root: Application started successfully
+2026-06-06 09:23:08,187 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-06-06 09:23:12,878 [INFO] root: Application started successfully
+2026-06-06 09:24:04,705 [CRITICAL] root: Unhandled exception:
+Traceback (most recent call last):
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python313\Lib\site-packages\qfluentwidgets\components\navigation\navigation_panel.py", line 657, in _onWidgetClicked
+    if not widget.isSelectable:
+           ^^^^^^^^^^^^^^^^^^^
+AttributeError: 'PushButton' object has no attribute 'isSelectable'. Did you mean: 'isCheckable'?
+
+2026-06-06 09:24:09,675 [CRITICAL] root: Unhandled exception:
+Traceback (most recent call last):
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python313\Lib\site-packages\qfluentwidgets\components\navigation\navigation_panel.py", line 657, in _onWidgetClicked
+    if not widget.isSelectable:
+           ^^^^^^^^^^^^^^^^^^^
+AttributeError: 'PushButton' object has no attribute 'isSelectable'. Did you mean: 'isCheckable'?
+
+2026-06-06 09:26:14,359 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-06-06 09:26:16,530 [INFO] root: Application started successfully
+2026-06-06 09:26:23,860 [CRITICAL] root: Unhandled exception:
+Traceback (most recent call last):
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python313\Lib\site-packages\qfluentwidgets\components\navigation\navigation_panel.py", line 660, in _onWidgetClicked
+    self.setCurrentItem(widget.property('routeKey'))
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Administrator\AppData\Local\Programs\Python\Python313\Lib\site-packages\qfluentwidgets\components\navigation\navigation_panel.py", line 606, in setCurrentItem
+    item.widget.setSelected(k == routeKey)
+    ^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'PushButton' object has no attribute 'setSelected'. Did you mean: 'setChecked'?
+
+2026-06-06 09:27:38,287 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-06-06 09:27:40,904 [INFO] root: Application started successfully
+2026-06-06 09:30:32,732 [INFO] root: Global font set to: Segoe UI, mono: Cascadia Code
+2026-06-06 09:30:34,685 [INFO] root: Application started successfully

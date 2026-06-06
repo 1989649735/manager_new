@@ -51,6 +51,15 @@ class MainWindow(FluentWindow):
         self._apply_theme()
         self._apply_topmost()
 
+        try:
+            self.stackedWidget.setDuration(80)
+        except Exception:
+            pass
+        try:
+            self.navigationInterface.setExpandAnimationEnabled(False)
+        except Exception:
+            pass
+
     def _setup_navigation(self):
         nav = self.navigationInterface
         nav.setExpandWidth(220)
