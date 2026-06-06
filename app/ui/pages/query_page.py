@@ -1,7 +1,7 @@
 from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import (
     QVBoxLayout, QHBoxLayout, QLabel, QHeaderView, QWidget,
-    QTableWidgetItem, QFileDialog
+    QTableWidgetItem, QFileDialog, QAbstractItemView
 )
 from datetime import date
 from qfluentwidgets import (
@@ -95,6 +95,7 @@ class QueryPage(QWidget):
         table_layout = QVBoxLayout(table_card)
         self._table = TableWidget(self)
         self._table.setBorderVisible(True)
+        self._table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self._table.setBorderRadius(8)
         self._table.setColumnCount(6)
         self._table.setHorizontalHeaderLabels(["类型", "时间", "学生", "违规类型", "扣分值", "备注"])

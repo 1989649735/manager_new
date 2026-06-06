@@ -61,6 +61,7 @@ class RankingPage(QWidget):
 
         self._table = TableWidget(self)
         self._table.setBorderVisible(True)
+        self._table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self._table.setBorderRadius(8)
         self._table.setColumnCount(3)
         self._table.setHorizontalHeaderLabels(["排名", "姓名", "总扣分"])

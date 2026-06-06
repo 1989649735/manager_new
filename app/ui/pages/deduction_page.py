@@ -1,7 +1,7 @@
 from PyQt5.QtCore import Qt, QDate
 from PyQt5.QtWidgets import (
     QVBoxLayout, QHBoxLayout, QLabel, QHeaderView, QWidget,
-    QTableWidgetItem, QAbstractItemView, QSpinBox, QGridLayout
+    QTableWidgetItem, QAbstractItemView, QSpinBox
 )
 from qfluentwidgets import (
     TableWidget, PushButton, PrimaryPushButton, ComboBox, TextEdit,
@@ -39,68 +39,53 @@ class DeductionPage(QWidget):
 
         form_card = CardWidget(self)
         form_layout = QVBoxLayout(form_card)
-        form_layout.setSpacing(12)
 
-        # ── 统一表单网格：4 列强制对齐 ──
-        grid = QGridLayout()
-        grid.setVerticalSpacing(8)
-        grid.setHorizontalSpacing(10)
-        grid.setColumnMinimumWidth(1, 160)
-        grid.setColumnMinimumWidth(3, 160)
-
-        # Row 0: 选择学生: + ComboBox | 违规类型: + ComboBox
-        grid.addWidget(QLabel("选择学生:"), 0, 0)
+        row1 = QHBoxLayout()
+        row1.addWidget(QLabel("选择学生:"))
         self._student_combo = ComboBox()
-        self._student_combo.setMinimumHeight(32)
-        grid.addWidget(self._student_combo, 0, 1)
+        self._student_combo.setMinimumWidth(150)
+        row1.addWidget(self._student_combo)
 
-        grid.addWidget(QLabel("违规类型:"), 0, 2)
+        row1.addWidget(QLabel("违规类型:"))
         self._violation_combo = ComboBox()
-        self._violation_combo.setMinimumHeight(32)
+        self._violation_combo.setMinimumWidth(150)
         self._violation_combo.currentIndexChanged.connect(self._on_violation_changed)
-        grid.addWidget(self._violation_combo, 0, 3)
+        row1.addWidget(self._violation_combo)
 
-        # Row 1: 次数: + SpinBox | 扣分值: + value label
-        grid.addWidget(QLabel("次数:"), 1, 0)
+        row1.addWidget(QLabel("次数:"))
         self._count_spin = QSpinBox()
         self._count_spin.setRange(1, 100)
         self._count_spin.setValue(1)
-        self._count_spin.setFixedWidth(80)
-        self._count_spin.setMinimumHeight(32)
-        grid.addWidget(self._count_spin, 1, 1)
+        self._count_spin.setFixedWidth(70)
+        row1.addWidget(self._count_spin)
+        form_layout.addLayout(row1)
 
-        grid.addWidget(QLabel("扣分值:"), 1, 2)
+        row2 = QHBoxLayout()
+        row2.addWidget(QLabel("扣分值:"))
         self._points_label = QLabel("—")
-        self._points_label.setStyleSheet(
-            "font-size: 15px; font-weight: bold; color: #c49090;"
-        )
-        self._points_label.setAlignment(Qt.AlignVCenter)
-        grid.addWidget(self._points_label, 1, 3)
+        self._points_label.setStyleSheet("font-size: 16px; font-weight: bold; color: #e74856;")
+        self._points_label.setMinimumWidth(50)
+        row2.addWidget(self._points_label)
 
-        # Row 2: 记录日期: + CalendarPicker (span 3 cols)
-        grid.addWidget(QLabel("记录日期:"), 2, 0)
+        row2.addWidget(QLabel("记录日期:"))
         self._date_picker = CalendarPicker()
         self._date_picker.setDate(QDate.currentDate())
-        self._date_picker.setMinimumHeight(32)
-        grid.addWidget(self._date_picker, 2, 1, 1, 3)
+        row2.addWidget(self._date_picker)
+        row2.addStretch()
+        form_layout.addLayout(row2)
 
-        # Row 3: 备注: + TextEdit + [选择备注]
-        grid.addWidget(QLabel("备注:"), 3, 0, Qt.AlignTop)
-        note_wrapper = QWidget()
-        note_layout = QHBoxLayout(note_wrapper)
-        note_layout.setContentsMargins(0, 0, 0, 0)
-        note_layout.setSpacing(8)
+        note_row = QHBoxLayout()
+        note_row.addWidget(QLabel("备注:"))
         self._note_edit = TextEdit()
         self._note_edit.setPlaceholderText("请输入违规备注（必填）")
-        self._note_edit.setFixedHeight(72)
-        note_layout.addWidget(self._note_edit)
+        self._note_edit.setMaximumHeight(80)
+        self._note_edit.setFixedHeight(80)
+        note_row.addWidget(self._note_edit)
+
         select_note_btn = PushButton("选择备注")
         select_note_btn.clicked.connect(self._open_note_selector)
-        note_layout.addWidget(select_note_btn)
-        note_layout.addStretch()
-        grid.addWidget(note_wrapper, 3, 1, 1, 3)
-
-        form_layout.addLayout(grid)
+        note_row.addWidget(select_note_btn)
+        form_layout.addLayout(note_row)
 
         submit_row = QHBoxLayout()
         submit_row.addStretch()
@@ -119,6 +104,7 @@ class DeductionPage(QWidget):
         table_layout.addWidget(QLabel("扣分记录列表"))
         self._record_table = TableWidget(self)
         self._record_table.setBorderVisible(True)
+        self._record_table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self._record_table.setBorderRadius(8)
         self._record_table.setWordWrap(False)
         self._record_table.setColumnCount(6)

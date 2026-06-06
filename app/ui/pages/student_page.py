@@ -80,6 +80,7 @@ class StudentPage(QWidget):
 
         self._table = TableWidget(self)
         self._table.setBorderVisible(True)
+        self._table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self._table.setBorderRadius(8)
         self._table.setWordWrap(False)
         self._table.setColumnCount(3)

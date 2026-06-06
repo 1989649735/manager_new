@@ -1,7 +1,7 @@
 from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import (
     QVBoxLayout, QHBoxLayout, QLabel, QHeaderView, QWidget, QCheckBox,
-    QTableWidgetItem, QDialog, QPushButton
+    QTableWidgetItem, QDialog, QPushButton, QAbstractItemView
 )
 from qfluentwidgets import (
     TableWidget, PushButton, PrimaryPushButton, MessageBox,
@@ -49,6 +49,7 @@ class RecordDeletePage(QWidget):
 
         self._table = TableWidget(self)
         self._table.setBorderVisible(True)
+        self._table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self._table.setBorderRadius(8)
         self._table.setWordWrap(False)
         self._table.setColumnCount(7)

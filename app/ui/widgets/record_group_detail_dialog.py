@@ -1,7 +1,7 @@
 from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import (
     QVBoxLayout, QHBoxLayout, QLabel, QDialog, QFrame, QHeaderView,
-    QTableWidgetItem, QGridLayout, QLineEdit, QWidget, QSizePolicy
+    QTableWidgetItem, QGridLayout, QLineEdit, QWidget, QSizePolicy, QAbstractItemView
 )
 from qfluentwidgets import TableWidget, PushButton, FluentIcon, TransparentToolButton
 
