@@ -212,6 +212,7 @@ class RecordGroupSummaryDialog(QDialog):
     def _build_table(self, parent_layout):
         self._table = TableWidget(self)
         self._table.setBorderVisible(True)
+        self._table.setEditTriggers(QAbstractItemView.NoEditTriggers)
         self._table.setBorderRadius(8)
         self._table.setColumnCount(4)
         self._table.setHorizontalHeaderLabels(["序号", "扣分值", "记录日期", "备注"])
