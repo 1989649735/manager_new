@@ -1,11 +1,11 @@
 from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import (
     QVBoxLayout, QHBoxLayout, QLabel, QHeaderView, QWidget,
-    QFileDialog, QDialog, QTextEdit, QCheckBox, QTableWidgetItem
+    QFileDialog, QDialog, QCheckBox, QTableWidgetItem
 )
 from datetime import date
 from qfluentwidgets import (
-    TableWidget, PushButton, PrimaryPushButton, LineEdit,
+    TableWidget, PushButton, PrimaryPushButton, LineEdit, TextEdit,
     MessageBox, InfoBar, InfoBarPosition, CardWidget
 )
 
@@ -135,7 +135,7 @@ class StudentPage(QWidget):
         dialog.resize(400, 300)
         layout = QVBoxLayout(dialog)
         layout.addWidget(QLabel("每行输入一个学生姓名："))
-        text_edit = QTextEdit()
+        text_edit = TextEdit()
         text_edit.setPlaceholderText("张三\n李四\n王五")
         layout.addWidget(text_edit)
         btn_layout = QHBoxLayout()

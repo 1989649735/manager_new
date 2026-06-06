@@ -1,10 +1,10 @@
 from PyQt5.QtCore import Qt, QDate
 from PyQt5.QtWidgets import (
     QVBoxLayout, QHBoxLayout, QLabel, QHeaderView, QWidget,
-    QTableWidgetItem, QTextEdit, QSpinBox, QAbstractItemView
+    QTableWidgetItem, QAbstractItemView
 )
 from qfluentwidgets import (
-    TableWidget, PushButton, PrimaryPushButton, ComboBox,
+    TableWidget, PushButton, PrimaryPushButton, ComboBox, SpinBox, TextEdit,
     CalendarPicker, MessageBox, InfoBar, InfoBarPosition, CardWidget
 )
 
@@ -53,7 +53,7 @@ class DeductionPage(QWidget):
         row1.addWidget(self._violation_combo)
 
         row1.addWidget(QLabel("次数:"))
-        self._count_spin = QSpinBox()
+        self._count_spin = SpinBox()
         self._count_spin.setRange(1, 100)
         self._count_spin.setValue(1)
         self._count_spin.setFixedWidth(70)
@@ -76,9 +76,10 @@ class DeductionPage(QWidget):
 
         note_row = QHBoxLayout()
         note_row.addWidget(QLabel("备注:"))
-        self._note_edit = QTextEdit()
+        self._note_edit = TextEdit()
         self._note_edit.setPlaceholderText("请输入违规备注（必填）")
         self._note_edit.setMaximumHeight(80)
+        self._note_edit.setFixedHeight(80)
         note_row.addWidget(self._note_edit)
 
         select_note_btn = PushButton("选择备注")

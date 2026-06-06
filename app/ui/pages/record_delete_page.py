@@ -191,7 +191,7 @@ class RecordDeletePage(QWidget):
 
         if ungrouped_ids:
             lbl = QLabel(f"另选中 {len(ungrouped_ids)} 条非关联记录（将按所选方式一并处理）")
-            lbl.setStyleSheet("font-size: 12px; color: #888888;")
+            lbl.setStyleSheet("font-size: 12px; color: #666666;")
             lbl.setWordWrap(True)
             layout.addWidget(lbl)
 

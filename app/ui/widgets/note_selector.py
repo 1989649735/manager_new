@@ -12,6 +12,33 @@ from app.models import NoteDAO, NoteCategoryDAO
 
 
 class NoteSelector(QDialog):
+    QSS_GROUPBOX = """
+        QGroupBox {
+            font-size: 13px; font-weight: bold; color: #444444;
+            border: 1px solid #e0e0e0; border-radius: 8px;
+            margin-top: 10px; padding: 18px 10px 8px 10px;
+        }
+        QGroupBox::title {
+            subcontrol-origin: margin; left: 14px; padding: 0 6px;
+        }
+    """
+    QSS_CHECKBOX = """
+        QCheckBox {
+            spacing: 8px; font-size: 13px; color: #444444; padding: 2px 0;
+        }
+        QCheckBox::indicator {
+            width: 16px; height: 16px;
+            border: 2px solid #c0c4cc; border-radius: 4px;
+            background-color: transparent;
+        }
+        QCheckBox::indicator:checked {
+            background-color: #0078d4; border-color: #0078d4;
+        }
+        QCheckBox::indicator:hover {
+            border-color: #0078d4;
+        }
+    """
+
     def __init__(self, violation_type_id, parent=None):
         super().__init__(parent)
         self.setWindowTitle("选择备注")
@@ -44,7 +71,7 @@ class NoteSelector(QDialog):
         layout.addLayout(search_row)
 
         hint = QLabel("有分类的备注：每组单选  |  无分类的备注：可多选")
-        hint.setStyleSheet("color: #888888; font-size: 12px; padding: 2px 0;")
+        hint.setStyleSheet("color: #666666; font-size: 12px; padding: 2px 0;")
         layout.addWidget(hint)
 
         scroll = QScrollArea()
@@ -94,12 +121,14 @@ class NoteSelector(QDialog):
             for cat_id, cat_name in cat_map.items():
                 group = QGroupBox(f"📁 {cat_name}")
                 group.setObjectName(f"cat_group_{cat_id}")
+                group.setStyleSheet(self.QSS_GROUPBOX)
                 group_layout = QVBoxLayout(group)
                 group_layout.setSpacing(4)
                 note_list = cat_notes.get(cat_id, [])
                 group_checks = []
                 for note in note_list:
                     cb = QCheckBox(note["content"])
+                    cb.setStyleSheet(self.QSS_CHECKBOX)
                     cb.setProperty("note_id", note["id"])
                     cb.setProperty("category_id", cat_id)
                     cb.toggled.connect(
@@ -115,10 +144,12 @@ class NoteSelector(QDialog):
             if no_cat_notes:
                 group = QGroupBox("📋 无分类（可多选）")
                 group.setObjectName("cat_group_none")
+                group.setStyleSheet(self.QSS_GROUPBOX)
                 group_layout = QVBoxLayout(group)
                 group_layout.setSpacing(4)
                 for note in no_cat_notes:
                     cb = QCheckBox(note["content"])
+                    cb.setStyleSheet(self.QSS_CHECKBOX)
                     cb.setProperty("note_id", note["id"])
                     cb.setProperty("category_id", None)
                     group_layout.addWidget(cb)

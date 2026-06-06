@@ -52,7 +52,7 @@ class StatisticsPage(QWidget):
             card_layout.setAlignment(Qt.AlignCenter)
 
             title_lbl = QLabel(title_text)
-            title_lbl.setStyleSheet("font-size: 13px; color: #888888;")
+            title_lbl.setStyleSheet("font-size: 13px; color: #666666;")
             title_lbl.setAlignment(Qt.AlignCenter)
             card_layout.addWidget(title_lbl)
 
@@ -64,7 +64,7 @@ class StatisticsPage(QWidget):
 
             if unit:
                 unit_lbl = QLabel(unit)
-                unit_lbl.setStyleSheet("font-size: 12px; color: #888888;")
+                unit_lbl.setStyleSheet("font-size: 12px; color: #666666;")
                 unit_lbl.setAlignment(Qt.AlignCenter)
                 card_layout.addWidget(unit_lbl)
 

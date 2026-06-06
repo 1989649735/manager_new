@@ -1,11 +1,11 @@
 from PyQt5.QtCore import Qt
 from PyQt5.QtWidgets import (
     QVBoxLayout, QHBoxLayout, QLabel, QHeaderView, QWidget, QFileDialog, QDialog,
-    QTextEdit, QCheckBox, QTableWidgetItem
+    QCheckBox, QTableWidgetItem
 )
 from datetime import date
 from qfluentwidgets import (
-    TableWidget, PushButton, PrimaryPushButton, LineEdit, ComboBox,
+    TableWidget, PushButton, PrimaryPushButton, LineEdit, ComboBox, TextEdit,
     MessageBox, InfoBar, InfoBarPosition, CardWidget, ScrollArea
 )
 
@@ -174,7 +174,7 @@ class ViolationTypePage(QWidget):
         dialog.resize(500, 350)
         layout = QVBoxLayout(dialog)
         layout.addWidget(QLabel("每行一个，格式：违规名称,扣分值"))
-        text_edit = QTextEdit()
+        text_edit = TextEdit()
         text_edit.setPlaceholderText("迟到,1\n未交作业,2\n打架,5")
         layout.addWidget(text_edit)
         btn_layout = QHBoxLayout()
